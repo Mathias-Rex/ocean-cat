@@ -1,10 +1,44 @@
-- jobbra balra van még egy-egy képernyő és lefelé is egy
-- minél lejjebb van a macska annál több az enemy
-- a hajó a felszinen lebeg
-- a macska a hajórol indul a víbe bikva
-- a macska szemetet szedi fel amiből a teherbírás szerint tud mennyiségben felszedni
-- hogy elkapd a szemetet nyomni kell az e gombot 2 másodpercig
-- oxigén fogyasztás: a macska nem tud a végtelenségig a víz alatt maradni. a palcknak az oxigén tartalma a víz alá lebukás után folyamatosan fogy. a boltban vásárolni lehet hogy több oxigén legyen, ez azért kell hogy tovább maradhasson a víz alatt
-- az easy szinten 2 cápa és 5 tengeri sün van
-- a medium szinten 4 cápa és 7 tengeri sün van
-- a hard szinte 8 cápa és 10 tengeri sün van
+# Játékmenet és célok
+
+## Alapötlet
+
+A játékos egy búvármacskát irányít, aki egy felszíni hajóról indul, és veszélyes óceáni területekről szemetet gyűjt. A merülés alatt a zsákmány a macskánál marad; csak a hajóhoz való visszatéréskor válik pénzzé. A mélyebb területeken értékesebb tárgyak találhatók, de ott több ellenség és hosszabb visszaút nehezíti a gyűjtést.
+
+## Egyetlen játékmenet-ciklus
+
+Az új játék egyetlen folyamatos játékmenetet indít. A hajóhoz való visszatérés nem kezd új pályát vagy külön játékkört: a játék ugyanazon a területen folytatódik. A hajónál megjelenő menü adásvételi pontként működik, ahol a játékos eladja a nála lévő zsákmányt és fejlesztéseket vásárolhat.
+
+1. A macska a hajóról a vízbe ugrik. A víz alatt az oxigén folyamatosan fogy.
+2. A játékos szemetet gyűjt, kerüli az ellenségeket, és eldönti, hogy tovább merül-e vagy visszatér a hajóhoz.
+3. A hajóhoz érve megjelenik az adásvételi menü. A játékos eladhatja a zsákmányt és vásárolhat; az oxigén feltöltése ekkor indul el, és 8 másodpercig tart.
+4. A menü bezárásakor a játék az előző állapotból folytatódik, amíg a játékos be nem fejezi a terület megtisztítását vagy el nem veszti az összes életét.
+
+Amíg az adásvételi menü látható, a játékmenet szünetel: az oxigénfogyás, az ellenségek és a környezeti játékelemek megállnak. Az oxigénfeltöltés időzítője ezalatt halad. A játékos minden visszatérés után megtartja pénzét, életét és megvásárolt fejlesztéseit. Az életvesztés miatt elvesztett zsákmány nem jár pénzzel.
+
+## Fő cél és előrehaladás
+
+A fő cél a kijelölt óceáni területek megtisztítása. A pálya minden szemétdarabja egyedi gyűjtési állapottal rendelkezik. A HUD mutatja a terület teljes szemétszámát, az eddig eltávolított darabokat és az aktuális merülés zsákmányát. Ha a terület összes szemete a hajóra kerül, a terület megtisztult, és megnyílik a következő terület. Az ellenségek nem számítanak szemétnek.
+
+A pénz a fejlesztések és az extra életek megvásárlására szolgál. A terület kitakarítása akkor is számít, ha a játékos nem gyűjtött össze minden elérhető pénzt.
+
+## Nehézség
+
+A nehézségi szint a teljes terület ellenségeinek számát határozza meg: easy módban 2 cápa és 5 tengeri sün, medium módban 4 cápa és 7 tengeri sün, hard módban 8 cápa és 10 tengeri sün van. Ezek az értékek a teljes területre vonatkoznak, nem képernyőnként. A cápák megjelenési helyének esélyét a pálya Y-koordinátája befolyásolja a `enemy.md` szerint.
+
+A nehézség új játék indításakor választható, és a futam alatt a beállításokból módosítható; a módosítás az aktuális terület újraindításakor lép életbe. A nehézség nem változtatja meg a szemét pénzértékét vagy a macska alapvető képességeit.
+
+## Sérülés és életvesztés
+
+Ha a macska élete nullára csökken, a játékmenet megszakad, az aktuális zsákmány elvész, és megjelenik a hajó adásvételi menüje. A korábban megszerzett pénz és fejlesztések megmaradnak. A játék nem törli az addigi területtisztítási előrehaladást. Az összes élet elfogyása lezárja a futamot.
+
+## Elfogadási feltételek
+
+- A játékos egy folyamatos játékmenetben el tud indulni a hajóról, szemetet gyűjteni, majd visszatérni a hajóra.
+- A játék minden játékeleme egy közös 2D síkban van; ütközésvizsgálat kizárólag ebben a síkban, kör- és ellipszishitboxokkal történik.
+- Az `F2` be- és kikapcsolja az összes aktív hitbox debug-megjelenítését.
+- A hajó adásvételi menüjének megjelenése szünetelteti a játékmenetet; bezárásakor ugyanaz a játékmenet folytatódik.
+- A begyűjtött zsákmány a hajó adásvételi pontján adható el.
+- A mélyebbre merülés nagyobb értékű zsákmányhoz és több veszélyhez vezet.
+- A terület szemétszámlálója a hajóra sikeresen visszahozott szemét után csökken.
+- A terület teljes megtisztítása megnyitja a következő területet.
+- Életvesztéskor az aktuális merülés zsákmánya elvész, de a korábban megszerzett pénz és fejlesztések megmaradnak.
