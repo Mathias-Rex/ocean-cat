@@ -6,6 +6,10 @@
 
 > Megvalósítási jegyzet (2026-11-28): az első játszható változat elkészült a `game/` alatt. A specifikáció jelenlegi hiánya miatt egyetlen, hat tárgyból álló, 3×2 képernyős kezdőterület készült; a további területek és tartalomszámok a konfigurációban bővíthetők. A helyi környezetben nincs Node.js/npm, ezért buildet és böngészős futtatást nem lehetett ellenőrizni.
 
+> Dekorációs frissítés: az új futamok 8 szikla- és 6 korallzátony-példányt helyeznek el véletlenszerűen a teljes tengerfenéken. A dekorációk külön Phaser-objektumok, Z-síkbeli rétegzésük csak látvány, hitboxuk nincs.
+
+> Felszerelés-frissítés: a `harpoon.glb` a megvásárolt, macskát követő felszerelés, a `harpoon-spear.glb` a kilőtt lövedék. A `harpoon-spear.glb` pozitív X irányba néz; a renderelt forgatás ezt a lövedék 2D sebességéhez igazítja.
+
 ## 1. Cél és hatókör
 
 A terv célja egy GitHub Pagesre telepíthető, böngészőben játszható Phaser + Three.js játék elkészítése a `game/` könyvtárban. A játékos az úszó macskát irányítja. A játék egyetlen folyamatos futam: a macska a hajóról indul, óceáni szemetet gyűjt, visszatér a hajó adásvételi menüjéhez, majd ugyanott folytatja. A fő cél a teljes pálya megtisztítása.
@@ -53,11 +57,12 @@ A két hosszabb szám hossza azonos; a szerepkiosztás a felhasználó által me
 
 ### Jóváhagyott egyszerű helyettesítő assetek
 
-Az `assets/` és a tanulmányok között nincs modell a specifikációban szereplő műanyag zacskóhoz, mobiltelefonhoz és szigonyhoz. A felhasználó jóváhagyta, hogy ezeket a játék egyszerű téglatestekkel helyettesítse:
+Az `assets/` leltárában a zacskóhoz és telefonhoz nincs játékban használt modell, ezek jóváhagyott téglatest-helyettesítést kapnak. A szigonyhoz és lövedékéhez időközben elkészült két modell, ezért ezeket a produkciós játék beolvassa:
 
 - **Műanyag zacskó** – 5 coin; egyszerű téglatest-megjelenítés.
 - **Mobiltelefon** – 30 coin; keskeny, lapos téglatest-megjelenítés.
-- **Szigony és lövedéke** – egyszerű hosszúkás téglatest-megjelenítés.
+- **Szigony** – `assets/harpoon.glb`, vásárlás után a macska mellett jelenik meg.
+- **Szigony lövedéke** – `assets/harpoon-spear.glb`, ezt használja a kilőtt Phaser-lövedék.
 
 Ezek a helyettesítők a játék futásakor konfigurált méretű, egyszínű Three.js `BoxGeometry` látvánnyal jelenjenek meg, a saját Phaser `GameObject` példányukhoz kapcsolva. Nem kell hozzájuk Blender-modell, textúra vagy új Phaser tanulmány; a 2D kör/ellipszis hitboxuk ettől függetlenül konfigurálható.
 
@@ -129,7 +134,7 @@ Az implementáció az alábbi skill-sorrendet kövesse. A megfelelő `SKILL.md` 
 | 7. zenei/sound rendszer kialakításakor | `.github/skills/audio-and-sound/SKILL.md` | Három zene váltása, loop/fade, külön music/SFX hangerő, böngésző-audio unlock, pause/game over takarítás. A skill leírása Phaser 4-re utal, ezért a konkrét hívásokat Phaser 3.90.0-val ellenőrizni kell. Audio-generátor nem szükséges a meglévő zenék használatához. |
 | F2 hitboxnézet és tényleges futás közbeni hibakeresés/profilozás közben | `.github/skills/phaser-debug-profiler/SKILL.md` | Betöltés, scene/renderer életciklus, keyboard, resize, hibák és teljesítmény vizsgálata. Debug hibakeresés előtt kötelező a `references/debug-profile-checklists.md`; célzott teljesítménymérésnél a `references/checklists/performance-profile.md` is. Az F2 hitbox megjelenítés specifikált játékfunkció marad, alapból kikapcsolva. |
 | Végső build, böngészős ellenőrzés és Pages kiadás előtt | `.github/skills/phaser-qa-release/SKILL.md` | Vite production build, `game/dist`, GitHub Pages base path, asset URL-ek, hang unlock, canvas és interakciók ellenőrzése. QA előtt kötelező a `references/qa-release-checklists.md`, továbbá a vizuális ellenőrzéshez `references/checklists/visual-verification.md`, játékpróbához `references/checklists/playtest-qa.md`, kiadáshoz `references/checklists/release.md`. Az F2 feature maradjon elérhető, de alapból legyen rejtve. |
-| Csak Blender-modell létrehozásakor, módosításakor vagy exportjakor | `.github/skills/model-phaser-study/SKILL.md` | Meglévő GLB-k puszta felhasználásakor és a jóváhagyott téglatest-helyettesítők használatakor nem szükséges. Ha később valódi zacskó-, telefon- vagy szigonymodell készül/módosul, a skill szerint a hozzá illő `study/<model-slug>/` interaktív Phaser tanulmányt is létre kell hozni/frissíteni. |
+| Csak Blender-modell létrehozásakor, módosításakor vagy exportjakor | `.github/skills/model-phaser-study/SKILL.md` | A meglévő dekorációs, szigony- és lövedék-GLB-k puszta használatakor nem szükséges. Új vagy módosított modellnél a skill szerint a hozzá illő `study/<model-slug>/` interaktív Phaser tanulmányt is létre kell hozni/frissíteni. |
 
 **API-kompatibilitási szabály:** több telepített Phaser-skill dokumentációja Phaser 4 példákat tartalmaz, miközben a tanulmányok és az itt rögzített projekt Phaser 3.90.0-t használ. Minden ilyen példa/API használat előtt ellenőrizendő a jelenlegi Phaser 3.90.0-val és a futó tanulmányokkal; skillből verzióváltást vagy új dependencyt nem szabad következtetni.
 
@@ -139,7 +144,7 @@ Az implementáció az alábbi skill-sorrendet kövesse. A megfelelő `SKILL.md` 
 
 ### 0. Spec- és assetzárás
 
-- A műanyag zacskóhoz, mobiltelefonhoz és szigonyhoz jóváhagyott egyszerű téglatest-helyettesítőket használni.
+- A műanyag zacskóhoz és mobiltelefonhoz jóváhagyott téglatest-helyettesítőt használni; a szigonyhoz és a lövedékéhez a meglévő GLB-ket betölteni.
 - A menü és gameplay zene kiosztását véglegesíteni.
 - Rögzíteni a területek számát, területenkénti szemétlistát, oxigén alapértéket/fogyást, cápa spawn-súlyozást és szigony időzítéseit.
 - Az úszó macska a játékoskarakter; produkciós modellként a `study/cat-anim/cat-swim-rigged.glb`-t használjuk, mert ebben van a működő `Swim Loop` animáció. A forrásmodell `assets/swimming-cat.blend`; az asset csomagolását és importútvonalát kell rögzíteni, nem a karakterválasztást.
@@ -159,9 +164,9 @@ Az implementáció az alábbi skill-sorrendet kövesse. A megfelelő `SKILL.md` 
 
 - Side-view 2D játéksíkot definiálni: X bal/jobb, Y vízfelszín–mélység, minden entitás ugyanazon a síkon van. A Three.js modellek 3D térfogata és Z-sorrendje csak látvány, játékszabályt nem befolyásol.
 - A 3×2 képernyőnyi területet adatként definiálni; a kamera a macskát követve egyenletesen scrollozzon, a külső pályahatároknál álljon meg.
-- Betölteni a hajót, riggelt macskát, animált cápát és sünöket, palackot, dobozt, laptopot és hálót; a zacskó, telefon és szigony helyén egyszerű téglatest-geometriát létrehozni. A méretezést és forgatást a tanulmányban rögzített léptékből indulva kell beállítani.
+- Betölteni a hajót, riggelt macskát, animált cápát és sünöket, a hulladékmodelleket, szikla- és korallzátony-dekorációt, szigonyt és szigony-lövedéket; csak a zacskó és telefon kapjon egyszerű téglatest-helyettesítést. A méretezést és forgatást a tanulmányban rögzített léptékből indulva kell beállítani.
 - Vízfelszín: visszafogott hullámmozgás; fenék; több mélységi/parallax buborékréteg; a mozgás a `study/cat-anim` és `study/ocean-liner` mintáit követheti.
-- Minden entitás saját Phaser GameObject legyen, saját 2D kör/ellipszis hitbox-konfigurációval és hozzákapcsolt Three.js látvánnyal; a zacskó, telefon és szigony látványa egyszerű téglatest. A GLB mesh geometriája soha ne legyen a hitbox.
+- Minden entitás saját Phaser GameObject legyen, saját Three.js látvánnyal; az interaktív entitások kör/ellipszis hitboxot kapnak, a dekoráció és a tartott szigony nem ütközik. A GLB mesh geometriája soha ne legyen a hitbox.
 - A `CollisionSystem` a 2D síkban kezelje a kör/kör és ellipszis ütközéseket; legyen külön kalibrálható macska-, cápa-, sün-, szemét- és szigonyhitbox.
 - Az `F2` debug overlay kapcsolja be/ki az aktív hitboxok kirajzolását, a kamera scrollját követve. Dekoráció ne fedje az interakciókat vagy HUD-ot.
 
@@ -269,4 +274,4 @@ Vite + Phaser/Three alap → világ/kamera → macska/input
                               menü/HUD/tutorial/audio → QA/Pages build
 ```
 
-A hiányzó modellek nem blokkolják a megvalósítást, mert a zacskó, telefon és szigony jóváhagyott egyszerű téglatest-helyettesítőkkel készül. Az SFX-fájlok továbbra is hiányoznak; ezek nélkül a zenei rendszer elkészülhet, az SFX események pedig asset érkezéséig kikapcsolva maradnak. A tartalmi mennyiségek és az egyensúlyozási értékek a vonatkozó fázis előtt véglegesítendők.
+A zacskó és telefon helyettesítő modelljei egyszerű téglatestek; a szigony és a lövedék meglévő GLB-ket használ. Az SFX-fájlok továbbra is hiányoznak; ezek nélkül a zenei rendszer elkészülhet, az SFX események pedig asset érkezéséig kikapcsolva maradnak. A tartalmi mennyiségek és az egyensúlyozási értékek a vonatkozó fázis előtt véglegesítendők.

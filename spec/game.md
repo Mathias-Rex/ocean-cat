@@ -42,3 +42,7 @@ Ha a macska élete nullára csökken, a játékmenet megszakad, az aktuális zs�
 - A terület szemétszámlálója a hajóra sikeresen visszahozott szemét után csökken.
 - A terület teljes megtisztítása megnyitja a következő területet.
 - Életvesztéskor az aktuális merülés zsákmánya elvész, de a korábban megszerzett pénz és fejlesztések megmaradnak.
+
+## Tengerfeneki dekoracio
+
+A `seabed-rock.glb` szikla es a `coral-reef.glb` korallzaton modell dekoraciokent jelenik meg. Minden uj jatek inditasakor veletlenszeru X-poziciot es meretezest kapnak a teljes palya tengerfeneken, a hajotol valo szabad tavolsaggal. A dekoraciok egy resze a jateksik mogott, mas resze elott helyezkedik el Three.js Z-sorrendben; a jatekmenet X/Y sikja es az utkozesvizsgalat ettol valtozatlan. A dekoracioknak nincs hitboxuk, nem akadalyok.

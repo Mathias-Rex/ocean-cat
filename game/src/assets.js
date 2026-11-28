@@ -6,6 +6,10 @@ import bottleUrl from "../../assets/trash-bottle.glb?url";
 import canUrl from "../../assets/trash-can.glb?url";
 import netUrl from "../../assets/trash-net.glb?url";
 import laptopUrl from "../../assets/trash-laptop.glb?url";
+import seabedRockUrl from "../../assets/seabed-rock.glb?url";
+import coralReefUrl from "../../assets/coral-reef.glb?url";
+import harpoonUrl from "../../assets/harpoon.glb?url";
+import harpoonSpearUrl from "../../assets/harpoon-spear.glb?url";
 import gameplayMusicUrl from "../../music/gameplay.mp3?url";
 import menuMusicUrl from "../../music/menu.mp3?url";
 import gameOverMusicUrl from "../../music/game-over.mp3?url";
@@ -19,6 +23,10 @@ export const MODEL_URLS = Object.freeze({
   can: canUrl,
   net: netUrl,
   laptop: laptopUrl,
+  seabedRock: seabedRockUrl,
+  coralReef: coralReefUrl,
+  harpoon: harpoonUrl,
+  harpoonSpear: harpoonSpearUrl,
 });
 
 export const MUSIC_URLS = Object.freeze({

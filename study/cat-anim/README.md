@@ -3,6 +3,8 @@
 A self-contained Phaser 3 scene that uses Three.js to render the rigged swimming cat.
 Phaser owns the scene lifecycle and update loop; Three.js uses a single visible canvas
 and renders from the Phaser scene's `update` method.
+The model starts turned 90 degrees around its vertical axis so the game camera sees
+the cat in profile.
 
 ## Run the demo
 

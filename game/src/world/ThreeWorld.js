@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import { VIEW, WORLD } from "../config/tuning.js";
 
+const MODEL_TO_WORLD_SCALE = 20;
+
 export default class ThreeWorld {
   constructor(canvas, models) {
     this.models = models;
@@ -56,7 +58,7 @@ export default class ThreeWorld {
     const surface = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.columns * VIEW.width, 20), new THREE.MeshBasicMaterial({ color: 0x73e1d7 }));
     surface.userData.generatedGeometry = true; surface.position.set(0, surfaceY, -5); this.environmentRoot.add(surface);
     const seabed = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.columns * VIEW.width, 90), new THREE.MeshBasicMaterial({ color: 0x927b58 }));
-    seabed.userData.generatedGeometry = true; seabed.position.set(0, WORLD.rows * VIEW.height / 2 - WORLD.seabedY + 45, -4); this.environmentRoot.add(seabed);
+    seabed.userData.generatedGeometry = true; seabed.position.set(0, WORLD.rows * VIEW.height / 2 - WORLD.seabedY - 45, -4); this.environmentRoot.add(seabed);
     const bands = new THREE.Group();
     for (let i = 1; i < 10; i += 1) {
       const y = WORLD.rows * VIEW.height / 2 - i * 125;
@@ -72,11 +74,11 @@ export default class ThreeWorld {
     this.entities.set(entity.id, this.environmentRoot);
   }
 
-  makeModel(key, scale = 1, skinned = false) {
+  makeModel(key, { scale = 1, skinned = false } = {}) {
     const source = this.models[key]?.scene;
     if (!source) return null;
     const object = skinned ? cloneSkinned(source) : source.clone(true);
-    object.scale.setScalar(scale);
+    object.scale.multiplyScalar(MODEL_TO_WORLD_SCALE * scale);
     object.traverse((child) => { if (child.isMesh) { child.castShadow = false; child.receiveShadow = false; child.material = Array.isArray(child.material) ? child.material.map((material) => material.clone()) : child.material.clone(); } });
     return object;
   }
@@ -84,7 +86,7 @@ export default class ThreeWorld {
   attachEntity(entity, object, animation = null) {
     if (!object) return;
     this.entities.set(entity.id, object); entity.visual = object; this.root.add(object);
-    const pos = this.toWorld(entity.x, entity.y, 3); object.position.set(pos.x, pos.y, pos.z);
+    const pos = this.toWorld(entity.x, entity.y, entity.renderZ ?? 0); object.position.set(pos.x, pos.y, pos.z);
     if (animation && this.models[animation]?.animations?.length) {
       const mixer = new THREE.AnimationMixer(object);
       mixer.clipAction(this.models[animation].animations[0]).play();

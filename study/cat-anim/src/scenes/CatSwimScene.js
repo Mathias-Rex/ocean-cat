@@ -137,6 +137,7 @@ export default class CatSwimScene extends Phaser.Scene {
       (gltf) => {
         this.model = gltf.scene;
         this.model.name = "SwimmingCat";
+        this.model.rotation.y = Math.PI / 2;
         this.model.traverse((object) => {
           if (!object.isMesh) return;
           object.castShadow = true;

@@ -4,6 +4,8 @@
 
 A macska fel, le, balra és jobbra mozog a vízben a `controls.md` szerint. A pályán belül a mozgás szabad, de a macska nem hagyhatja el a terület határait. A hajóhoz felúszva a merülés lezárul.
 
+A búvármacska oldalnézetben látszik, nem a kamera felé fordulva; a modell függőleges tengely körüli 90 fokos elfordítása adja az oldalprofilt. Vízszintes mozgáskor a képernyő függőleges tengelye (Y) körül fordul menetirányba, függőleges mozgáskor pedig a képernyőre merőleges tengely (Z) körül. Átlós mozgáskor a két forgás kombinálódik.
+
 Az alap mozgási sebesség a kiinduló érték; a búváruszony 1,5-szeres sebességet ad. A sebességfejlesztés segít a mély zónák gyorsabb elérésében és a felszínre való visszatérésben.
 
 ## Élet és sérülés

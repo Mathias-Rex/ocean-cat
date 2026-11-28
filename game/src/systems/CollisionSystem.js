@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { DEBUG } from "../config/tuning.js";
 
 function extents(hitbox) {
   if (!hitbox) return null;
@@ -59,7 +60,7 @@ export default class CollisionSystem {
   constructor(scene) {
     this.scene = scene;
     this.dirty = true;
-    this.debugEnabled = false;
+    this.debugEnabled = DEBUG.enabledByDefault;
     this.collidingPairs = new Set();
   }
 
@@ -104,7 +105,7 @@ export default class CollisionSystem {
   }
 
   update() {
-    const entities = this.scene.worldObjects.getActive().filter((entity) => entity.hitbox);
+    const entities = this.scene.worldObjects.getActive().filter((entity) => entity.collisionEnabled && entity.hitbox);
     const nextPairs = new Set();
 
     for (let i = 0; i < entities.length; i += 1) {

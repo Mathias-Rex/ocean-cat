@@ -17,7 +17,7 @@ export const OXYGEN = Object.freeze({
 });
 
 export const ENEMY = Object.freeze({
-  shark: { detectionRadius: 390, loseRadius: 560, patrolSpeed: 72, chaseSpeed: 118, damageLives: 1, collision: { type: "ellipse", rx: 56, ry: 27 } },
+  shark: { detectionRadius: 220, loseRadius: 320, patrolSpeed: 72, chaseSpeed: 118, damageLives: 1, collision: { type: "ellipse", rx: 56, ry: 27 } },
   urchin: { speed: 34, damageLives: 0.5, collision: { type: "circle", radius: 18 } },
   spear: { speed: 560, cooldownMs: 1100, stunMs: 2100, range: 620, collision: { type: "ellipse", rx: 25, ry: 7 } },
 });
@@ -36,11 +36,11 @@ export const DIFFICULTIES = Object.freeze({
 
 export const ITEM_DEFINITIONS = Object.freeze([
   { id: "bag", name: "Muanyag zacskó", value: 5, visual: "box", box: [27, 36, 12], collision: { type: "ellipse", rx: 13, ry: 16 } },
-  { id: "bottle", name: "Muanyag palack", value: 10, visual: "model", collision: { type: "ellipse", rx: 14, ry: 23 }, modelScale: 45 },
-  { id: "can", name: "Fem uditos doboz", value: 10, visual: "model", collision: { type: "ellipse", rx: 13, ry: 19 }, modelScale: 33 },
-  { id: "net", name: "Halaszháló", value: 15, visual: "model", collision: { type: "ellipse", rx: 33, ry: 25 }, modelScale: 75 },
+  { id: "bottle", name: "Muanyag palack", value: 10, visual: "model", collision: { type: "ellipse", rx: 14, ry: 23 } },
+  { id: "can", name: "Fem uditos doboz", value: 10, visual: "model", collision: { type: "ellipse", rx: 13, ry: 19 } },
+  { id: "net", name: "Halaszháló", value: 15, visual: "model", collision: { type: "ellipse", rx: 33, ry: 25 } },
   { id: "phone", name: "Mobiltelefon", value: 30, visual: "box", box: [24, 40, 9], collision: { type: "ellipse", rx: 14, ry: 22 } },
-  { id: "laptop", name: "Laptop", value: 35, visual: "model", collision: { type: "ellipse", rx: 28, ry: 20 }, modelScale: 56 },
+  { id: "laptop", name: "Laptop", value: 35, visual: "model", collision: { type: "ellipse", rx: 28, ry: 20 } },
 ]);
 
 // One playable area is configured until the specification provides a level count and contents.
@@ -53,4 +53,17 @@ export const INITIAL_AREA = Object.freeze({
   ],
 });
 
-export const DEBUG = Object.freeze({ hitboxesKey: "F2" });
+export const DEBUG = Object.freeze({ hitboxesKey: "F2", enabledByDefault: true });
+
+export const DECORATION = Object.freeze({
+  rockCount: 8,
+  reefCount: 6,
+  backDepth: -2,
+  frontDepth: 8,
+  horizontalPadding: 90,
+  minimumSpacing: 150,
+  seabedOffsetY: 0,
+  minScalePercent: 75,
+  maxScalePercent: 150,
+  scaleMultiplier: 10,
+});

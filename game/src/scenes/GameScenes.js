@@ -1,10 +1,10 @@
 import Phaser from "phaser";
-import { DIFFICULTIES, INITIAL_AREA, OXYGEN, PLAYER, SHOP, VIEW, WORLD } from "../config/tuning.js";
+import { DECORATION, DIFFICULTIES, INITIAL_AREA, OXYGEN, PLAYER, SHOP, VIEW, WORLD } from "../config/tuning.js";
 import RunState from "../state/RunState.js";
 import ThreeWorld from "../world/ThreeWorld.js";
 import WorldObjectRegistry from "../world/WorldObjectRegistry.js";
 import CollisionSystem from "../systems/CollisionSystem.js";
-import { BubbleEntity, BoatEntity, EnvironmentEntity, PickupEntity, PlayerEntity, SharkEntity, SpearEntity, UrchinEntity } from "../entities/Actors.js";
+import { BubbleEntity, BoatEntity, EnvironmentEntity, HarpoonEntity, PickupEntity, PlayerEntity, SeabedDecorationEntity, SharkEntity, SpearEntity, UrchinEntity } from "../entities/Actors.js";
 
 export class BootScene extends Phaser.Scene {
   constructor() { super("Boot"); }
@@ -53,8 +53,10 @@ export class PlayScene extends Phaser.Scene {
     this.ui.showHud(this.state);
     this.environment = new EnvironmentEntity(this);
     this.worldView.attachEnvironment(this.environment);
+    this.spawnSeabedDecorations();
     this.boat = new BoatEntity(this, 260, WORLD.surfaceY - 15);
     this.player = new PlayerEntity(this, 300, WORLD.surfaceY + 70);
+    this.harpoon = null;
     for (let i = 0; i < 24; i += 1) new BubbleEntity(this, Math.random() * WORLD.columns * VIEW.width, WORLD.surfaceY + 80 + Math.random() * (WORLD.seabedY - WORLD.surfaceY - 100), 2 + Math.random() * 5);
     for (const item of INITIAL_AREA.collectibles) this.pickups.push(new PickupEntity(this, item.itemId, item.x, item.y));
     this.spawnEnemies();
@@ -87,10 +89,36 @@ export class PlayScene extends Phaser.Scene {
       return WORLD.surfaceY + 90 + depth * (WORLD.seabedY - WORLD.surfaceY - 120);
     };
     for (let i = 0; i < count.sharks; i += 1) {
-      const x = 430 + Math.random() * (WORLD.columns * VIEW.width - 500);
-      this.sharks.push(new SharkEntity(this, x, weightedY()));
+      const onStartingScreen = i === 0;
+      const x = onStartingScreen ? VIEW.width * 0.78 : 430 + Math.random() * (WORLD.columns * VIEW.width - 500);
+      const y = onStartingScreen ? VIEW.height * 0.76 : weightedY();
+      this.sharks.push(new SharkEntity(this, x, y));
     }
     for (let i = 0; i < count.urchins; i += 1) this.urchins.push(new UrchinEntity(this, 160 + Math.random() * (WORLD.columns * VIEW.width - 320), WORLD.seabedY - 23));
+  }
+
+  spawnSeabedDecorations() {
+    const placements = [];
+    const worldWidth = WORLD.columns * VIEW.width;
+    const definitions = [
+      ...Array(DECORATION.rockCount).fill({ kind: "seabedRock" }),
+      ...Array(DECORATION.reefCount).fill({ kind: "coralReef" }),
+    ];
+    for (const definition of definitions) {
+      let x = 0;
+      for (let attempt = 0; attempt < 80; attempt += 1) {
+        x = DECORATION.horizontalPadding + Math.random() * (worldWidth - DECORATION.horizontalPadding * 2);
+        const awayFromBoat = x > 470;
+        const spaced = placements.every((placement) => Math.abs(placement.x - x) >= DECORATION.minimumSpacing);
+        if (awayFromBoat && spaced) break;
+      }
+      placements.push({ x });
+      const renderZ = Math.random() < 0.5 ? DECORATION.backDepth : DECORATION.frontDepth;
+      const scalePercent = DECORATION.minScalePercent + Math.random() * (DECORATION.maxScalePercent - DECORATION.minScalePercent);
+      const scale = (scalePercent / 100) * DECORATION.scaleMultiplier;
+      const rotationY = Math.random() * Math.PI * 2;
+      new SeabedDecorationEntity(this, definition.kind, x, renderZ, scale, rotationY);
+    }
   }
 
   keyDown(event) {
@@ -102,7 +130,21 @@ export class PlayScene extends Phaser.Scene {
     if (event.code === "KeyE") this.inputState.collect = true;
     if (event.code === "Space") this.inputState.fire = true;
     if (event.code === "Escape") this.paused ? this.closePause() : this.openPause();
-    if (event.code === "F2") { event.preventDefault(); this.collisionSystem.setDebug(!this.collisionSystem.debugEnabled); this.ui.toast(`Hitbox debug: ${this.collisionSystem.debugEnabled ? "be" : "ki"}`); }
+    if (event.code === "F2") {
+      event.preventDefault();
+      if (event.repeat) return;
+      this.collisionSystem.setDebug(!this.collisionSystem.debugEnabled);
+      if (this.collisionSystem.debugEnabled) {
+        this.state.oxygen = 1;
+        this.state.oxygenDamageMs = 0;
+        this.state.lives = PLAYER.startLives + this.state.upgrades.extraLife;
+        this.player.autoSurface = false;
+        this.player.hasSurfaced = false;
+        if (this.atDock) this.ui.showDock(this.state);
+        else this.updateHud();
+      }
+      this.ui.toast(`Debug mod: ${this.collisionSystem.debugEnabled ? "be (orok O2/HP)" : "ki"}`);
+    }
   }
 
   keyUp(event) {
@@ -140,7 +182,7 @@ export class PlayScene extends Phaser.Scene {
   closePause() { if (!this.paused) return; this.paused = false; this.ui.showHud(this.state); }
   updateHud() { if (!this.atDock && !this.paused) this.ui.showHud(this.state); }
   damage(amount, reason) {
-    if (this.player.invulnerableMs > 0 || this.terminal) return;
+    if (this.collisionSystem.debugEnabled || this.player.invulnerableMs > 0 || this.terminal) return;
     this.state.lives = Math.max(0, this.state.lives - amount); this.player.invulnerableMs = 1000;
     this.ui.toast(`${reason}: -${amount} elet`, true); this.updateHud();
     if (this.state.lives <= 0) this.gameOver();
@@ -159,6 +201,7 @@ export class PlayScene extends Phaser.Scene {
     if (!rule || level >= rule.maxPurchases || this.state.coins < rule.price) return;
     this.state.coins -= rule.price; this.state.upgrades[id] += 1;
     if (id === "extraLife") this.state.lives += 1;
+    if (id === "harpoon") this.harpoon = new HarpoonEntity(this, this.player);
     this.ui.showDock(this.state);
   }
   completeArea() { if (this.state.delivered.size < this.state.totalTrash) return; this.terminal = true; this.state.isWon = true; this.ui.showWin(this.state); }

@@ -3,7 +3,7 @@ import Phaser from "phaser";
 let nextEntityId = 1;
 
 export default class WorldEntity extends Phaser.GameObjects.GameObject {
-  constructor(scene, type, x, y, { hitbox = null, visual = null, group = "world" } = {}) {
+  constructor(scene, type, x, y, { hitbox = null, visual = null, group = "world", renderZ = 0, collisionEnabled = true } = {}) {
     super(scene, type);
     this.id = nextEntityId++;
     this.x = x;
@@ -12,7 +12,9 @@ export default class WorldEntity extends Phaser.GameObjects.GameObject {
     this.visible = true;
     this.active = true;
     this.hitbox = hitbox;
+    this.collisionEnabled = collisionEnabled;
     this.visual = visual;
+    this.renderZ = renderZ;
     this.collisionGroup = group;
     this.collisionMask = new Set();
     this.registry = scene.worldObjects;
@@ -26,9 +28,9 @@ export default class WorldEntity extends Phaser.GameObjects.GameObject {
 
   syncVisual() {
     if (!this.visual) return;
-    const { x, y, z } = this.scene.worldView.toWorld(this.x, this.y);
+    const { x, y, z } = this.scene.worldView.toWorld(this.x, this.y, this.renderZ);
     this.visual.position.set(x, y, z);
-    this.visual.rotation.z = this.rotation;
+    this.visual.rotation.z = -this.rotation;
     if (this.facing) this.visual.scale.x = Math.abs(this.visual.scale.x) * this.facing;
     this.visual.visible = this.visible && this.active;
     if (this.debugShape) this.scene.collisionSystem?.syncDebug(this);
