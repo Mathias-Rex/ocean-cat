@@ -147,6 +147,17 @@ export const INITIAL_AREA = Object.freeze({
   ],
 });
 
+// Live backdrop behind the main menu: the starting screen with the boat, no cat, a few patrolling sharks.
+export const MENU_OCEAN = Object.freeze({
+  sharkCount: 3,
+  sharkMinY: 330,
+  sharkMaxY: 640,
+  // Sharks turn around this far outside the visible screen, so they keep crossing the view.
+  sharkTurnMargin: 260,
+  // Depth used for water colour and light while the menu is open (0 = surface, 1 = seabed).
+  depth: 0.12,
+});
+
 export const BUBBLES = Object.freeze({ count: 24, minRadius: 2, maxRadius: 7, minSpeed: 12, maxSpeed: 32, sway: 8 });
 
 // Debug mode (F2): hitbox outlines plus infinite oxygen/lives. On by default only in the dev server.

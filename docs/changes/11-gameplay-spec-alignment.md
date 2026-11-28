@@ -13,8 +13,10 @@
 export const BOAT = Object.freeze({ x: VIEW.width * 1.5, /* = 1920, a 3 képernyő széles pálya közepe */ ... });
 export const PLAYER = Object.freeze({ start: { offsetFromBoatX: 60, yBelowSurface: 150 }, ... });
 
-// PlayScene.create()
-this.boat = new BoatEntity(this, BOAT.x, WORLD.surfaceY);
+// game/src/scenes/oceanStage.js – buildOceanStage(): a hajó a díszlet része (menü és játék is)
+scene.boat = new BoatEntity(scene, BOAT.x, WORLD.surfaceY);
+
+// PlayScene.create() – a díszlet után
 this.player = new PlayerEntity(this, BOAT.x + PLAYER.start.offsetFromBoatX, WORLD.surfaceY + PLAYER.start.yBelowSurface);
 this.cameraX = this.clampCameraX(this.player.x); // a kamera már az első képkockán a macskán van
 this.cameraY = this.clampCameraY(this.player.y);

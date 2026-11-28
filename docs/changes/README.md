@@ -39,6 +39,8 @@ Ez a mappa az architekturális review (`review/game-architecture-review.md`) ut�
 | 20 | [20-cat-surface-limit.md](20-cat-surface-limit.md) | Javítás: a macska nem repülhet ki a vízből |
 | 21 | [21-enemy-spawn-safe-zone.md](21-enemy-spawn-safe-zone.md) | Javítás: nincs ellenség a kezdő képernyőn |
 | 22 | [22-dock-panel-compact.md](22-dock-panel-compact.md) | Javítás: a kereskedési menü görgetés nélkül, kisebb margókkal |
+| 23 | [23-menu-live-ocean.md](23-menu-live-ocean.md) | Élő tenger a főmenü mögött (hajó, cápák, macska nélkül); új játékkor minden újonnan jön létre |
+| 24 | [24-guide-modal-compact.md](24-guide-modal-compact.md) | Javítás: a rövid útmutató szélesebb, kéthasábos, görgetés nélkül |
 
 ## Architektúra egy képben
 
@@ -51,6 +53,10 @@ index.html
  └─ #phaser-runtime ← Phaser HEADLESS: csak scene-életciklus és game loop
 
 main.js → app = { models, loadFailures, audio, ui, loadAssets }
+
+MenuScene és PlayScene → buildOceanStage(): ThreeWorld, regiszter, ütközés, környezet,
+        dekorációk, hajó, buborékok (scene-enként új példány; leállításkor destroyOceanStage)
+        Menu: + 3 járőröző cápa, macska nélkül · Play: + macska, szemét, ellenségek
         → game.registry.set("app", app)
 
 PlayScene.update (fix sorrend):

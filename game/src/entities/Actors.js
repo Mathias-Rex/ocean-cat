@@ -318,8 +318,13 @@ export class PickupEntity extends WorldEntity {
 }
 
 export class SharkEntity extends WorldEntity {
-  constructor(scene, x, y) {
+  /**
+   * @param {{patrolBounds?: {minX: number, maxX: number}}} [options] patrol turning points; defaults to the
+   *   world edges. The menu backdrop narrows them to the visible starting screen.
+   */
+  constructor(scene, x, y, { patrolBounds = null } = {}) {
     super(scene, "shark", x, y, { hitbox: copyHitbox(ENEMY.shark.collision), group: "shark" });
+    this.patrolBounds = patrolBounds ?? { minX: WORLD.edgePadding, maxX: WORLD.width - WORLD.edgePadding };
     this.collisionMask.add("player");
     this.collisionMask.add("spear");
     this.direction = Math.random() < 0.5 ? -1 : 1;
@@ -355,7 +360,8 @@ export class SharkEntity extends WorldEntity {
       this.y += Math.sin(heading) * shark.patrolSpeed * dt;
       this.direction = Math.cos(heading) < 0 ? -1 : 1;
     } else {
-      const dist = Math.hypot(player.x - this.x, player.y - this.y);
+      // Without a cat (menu backdrop) the shark only patrols.
+      const dist = player ? Math.hypot(player.x - this.x, player.y - this.y) : Infinity;
       if (this.isChasing && dist > shark.loseRadius) this.isChasing = false;
       else if (!this.isChasing && dist < shark.detectionRadius) this.isChasing = true;
       if (this.isChasing) {
@@ -365,7 +371,8 @@ export class SharkEntity extends WorldEntity {
         this.direction = Math.cos(heading) < 0 ? -1 : 1;
       } else {
         this.x += this.direction * shark.patrolSpeed * dt;
-        if (this.x <= WORLD.edgePadding || this.x >= WORLD.width - WORLD.edgePadding) this.direction *= -1;
+        if (this.x <= this.patrolBounds.minX) this.direction = 1;
+        if (this.x >= this.patrolBounds.maxX) this.direction = -1;
         heading = horizontalHeading(this.direction);
       }
     }

@@ -1,23 +1,17 @@
 import Phaser from "phaser";
-import { BOAT, BUBBLES, DEBUG, DIFFICULTIES, PLAYER, VIEW, WORLD } from "../config/tuning.js";
+import { BOAT, DEBUG, DIFFICULTIES, MENU_OCEAN, PLAYER, VIEW, WORLD } from "../config/tuning.js";
 import { TEXT } from "../i18n/index.js";
 import RunState from "../state/RunState.js";
-import ThreeWorld from "../world/ThreeWorld.js";
-import WorldObjectRegistry from "../world/WorldObjectRegistry.js";
-import { layoutDecorations } from "../world/decorationLayout.js";
+import { buildOceanStage, destroyOceanStage, spawnMenuSharks } from "./oceanStage.js";
 import { sharkSpawnPoints, urchinSpawnXs } from "../world/enemySpawns.js";
-import CollisionSystem, { hitboxesOverlap } from "../systems/CollisionSystem.js";
+import { hitboxesOverlap } from "../systems/CollisionSystem.js";
 import InputController from "../systems/InputController.js";
 import OxygenSystem from "../systems/OxygenSystem.js";
 import { applyPurchase } from "../systems/Shop.js";
 import {
-  BubbleEntity,
-  BoatEntity,
-  EnvironmentEntity,
   HarpoonEntity,
   PickupEntity,
   PlayerEntity,
-  SeabedDecorationEntity,
   SharkEntity,
   SpearEntity,
   UrchinEntity,
@@ -71,6 +65,16 @@ export class MenuScene extends Phaser.Scene {
 
   create() {
     const app = this.registry.get(APP_KEY);
+    // Live backdrop: the starting screen with the rocking boat and patrolling sharks, but no cat.
+    // Nothing here carries over to a run; the game scene builds its own world from scratch.
+    this.state = { elapsedSeconds: 0 };
+    this.player = null;
+    this.cameraX = BOAT.x;
+    this.cameraY = VIEW.height / 2;
+    buildOceanStage(this, app.models);
+    this.sharks = spawnMenuSharks(this);
+    this.worldObjects.syncAll();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => destroyOceanStage(this));
     app.audio.play("menu");
     const showMenu = () => app.ui.showMainMenu(app.audio.settings, app.loadFailures);
     bindUiActions(this, {
@@ -86,6 +90,25 @@ export class MenuScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener("keydown", onKeyDown));
     showMenu();
   }
+
+  /** Decorations in front of the play plane fade when a shark swims behind them. */
+  coverTargets() {
+    return this.sharks;
+  }
+
+  update(_time, deltaMs) {
+    if (!this.worldView) return;
+    const dt = Math.min(deltaMs / 1000, 0.05);
+    this.state.elapsedSeconds += dt;
+    this.worldObjects.update(dt, dt * 1000);
+    this.worldView.update(dt, {
+      cameraX: this.cameraX,
+      cameraY: this.cameraY,
+      focusX: this.cameraX,
+      focusY: this.cameraY,
+      depth: MENU_OCEAN.depth,
+    });
+  }
 }
 
 export class PlayScene extends Phaser.Scene {
@@ -99,15 +122,8 @@ export class PlayScene extends Phaser.Scene {
     this.audio = app.audio;
     this.state = new RunState(settings);
     this.debug = { hitboxes: DEBUG.showHitboxesByDefault, godMode: DEBUG.godModeByDefault };
-    this.worldView = new ThreeWorld(
-      document.querySelector("#world-canvas"),
-      app.models,
-      document.querySelector("#depth-shade"),
-    );
-    this.worldObjects = new WorldObjectRegistry();
-    this.collisionSystem = new CollisionSystem(this.worldView, this.worldObjects, {
-      showHitboxes: this.debug.hitboxes,
-    });
+    // Everything is created anew for every run: scenery first, then the cat, trash and enemies.
+    buildOceanStage(this, app.models, { showHitboxes: this.debug.hitboxes });
     this.oxygen = new OxygenSystem(this.state);
     this.controls = new InputController(this.state.controls, {
       onPause: () => this.handleEscape(),
@@ -123,9 +139,6 @@ export class PlayScene extends Phaser.Scene {
     this.sharks = [];
     this.urchins = [];
 
-    this.environment = new EnvironmentEntity(this);
-    this.spawnSeabedDecorations();
-    this.boat = new BoatEntity(this, BOAT.x, WORLD.surfaceY);
     this.player = new PlayerEntity(
       this,
       BOAT.x + PLAYER.start.offsetFromBoatX,
@@ -136,7 +149,6 @@ export class PlayScene extends Phaser.Scene {
     // The cat starts beside the boat; the shop opens only after it has swum away and come back.
     this.dockLock = true;
     this.harpoon = null;
-    this.spawnBubbles();
     for (const entry of this.state.area.collectibles) this.pickups.push(new PickupEntity(this, entry));
     this.spawnEnemies();
 
@@ -183,33 +195,11 @@ export class PlayScene extends Phaser.Scene {
     this.ui.toast(TEXT.toast.controlsChanged);
   }
 
-  spawnBubbles() {
-    for (let i = 0; i < BUBBLES.count; i += 1) {
-      const x = Math.random() * WORLD.width;
-      const y = WORLD.surfaceY + 80 + Math.random() * (WORLD.seabedY - WORLD.surfaceY - 100);
-      new BubbleEntity(this, x, y, BUBBLES.minRadius + Math.random() * (BUBBLES.maxRadius - BUBBLES.minRadius));
-    }
-  }
-
   /** Enemies spawn only outside the starting screen and its safety margin (src/world/enemySpawns.js). */
   spawnEnemies() {
     const count = DIFFICULTIES[this.state.difficulty];
     for (const point of sharkSpawnPoints(count.sharks)) this.sharks.push(new SharkEntity(this, point.x, point.y));
     for (const x of urchinSpawnXs(count.urchins)) this.urchins.push(new UrchinEntity(this, x));
-  }
-
-  spawnSeabedDecorations() {
-    for (const placement of layoutDecorations({ boatX: BOAT.x })) {
-      new SeabedDecorationEntity(
-        this,
-        placement.kind,
-        placement.x,
-        placement.renderZ,
-        placement.scale,
-        placement.rotationY,
-        placement.shade,
-      );
-    }
   }
 
   /** Playable objects that covering decorations must not hide. */
@@ -364,8 +354,6 @@ export class PlayScene extends Phaser.Scene {
   cleanup() {
     this.controls?.destroy();
     this.controls = null;
-    this.worldObjects?.destroyAll();
-    this.worldView?.destroy();
-    this.worldView = null;
+    destroyOceanStage(this);
   }
 }

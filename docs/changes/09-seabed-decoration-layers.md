@@ -157,14 +157,12 @@ export function layoutDecorations({ boatX, random = Math.random }) {
 }
 ```
 
-A scene csak létrehozza az entitásokat:
+Az entitásokat a közös díszletépítő hozza létre, amelyet a főmenü és a játék is használ ([23](23-menu-live-ocean.md)):
 
 ```js
-// PlayScene
-spawnSeabedDecorations() {
-  for (const p of layoutDecorations({ boatX: BOAT.x })) {
-    new SeabedDecorationEntity(this, p.kind, p.x, p.renderZ, p.scale, p.rotationY, p.shade);
-  }
+// game/src/scenes/oceanStage.js – buildOceanStage(scene, models)
+for (const p of layoutDecorations({ boatX: BOAT.x })) {
+  new SeabedDecorationEntity(scene, p.kind, p.x, p.renderZ, p.scale, p.rotationY, p.shade);
 }
 ```
 

@@ -1,4 +1,4 @@
-import { BOAT, ENEMY, VIEW, WORLD } from "../config/tuning.js";
+import { BOAT, ENEMY, MENU_OCEAN, VIEW, WORLD } from "../config/tuning.js";
 
 const MAX_ATTEMPTS = 200;
 
@@ -51,4 +51,25 @@ export function urchinSpawnXs(count, random = Math.random) {
     xs.push(x);
   }
   return xs;
+}
+
+/**
+ * Start slots of the menu backdrop sharks: each gets its own horizontal slice of the visible starting
+ * screen and its own depth lane (lanes interleaved), so they never start on top of each other.
+ * @returns {{x: number, y: number}[]}
+ */
+export function menuSharkSlots(random = Math.random) {
+  const left = BOAT.x - VIEW.width / 2;
+  const count = MENU_OCEAN.sharkCount;
+  const laneHeight = (MENU_OCEAN.sharkMaxY - MENU_OCEAN.sharkMinY) / count;
+  return Array.from({ length: count }, (_, i) => ({
+    x: left + ((i + 0.2 + random() * 0.6) * VIEW.width) / count,
+    y: MENU_OCEAN.sharkMinY + (((i * 2) % count) + 0.25 + random() * 0.5) * laneHeight,
+  }));
+}
+
+/** Patrol turning points of the menu sharks: a little outside the visible starting screen. */
+export function menuSharkPatrolBounds() {
+  const left = BOAT.x - VIEW.width / 2;
+  return { minX: left - MENU_OCEAN.sharkTurnMargin, maxX: left + VIEW.width + MENU_OCEAN.sharkTurnMargin };
 }
