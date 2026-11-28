@@ -4,6 +4,8 @@
 
 Az `Escape` játék közben szünetel. A szünetmenüben elérhető a folytatás, a beállítások és a kilépés a főmenübe. A kilépés megerősítést kér, mert az el nem adott zsákmány elvész. A beállítások játék közben is módosíthatók, és azonnal érvényesek; a nehézség az aktuális terület újraindításakor lép életbe (spec/game.md).
 
+> **Javítás:** a „Folytatás” és az Escape eredetileg nem vette le a szünetpanelt; a `showHud()` most a `hidePause()`-zal kezd. Részletek: [16](16-pause-resume-fix.md).
+
 ## Nézetek
 
 A szünetmenünek három nézete van a HUD fölött: `"main"`, `"settings"` és `"confirm"`. A `GameUi.pauseView` tárolja, melyik látszik.

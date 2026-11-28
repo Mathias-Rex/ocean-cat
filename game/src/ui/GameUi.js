@@ -211,6 +211,8 @@ export default class GameUi {
   }
 
   showHud(state) {
+    // The pause layer sits on top of the HUD; returning to the HUD must remove it.
+    this.hidePause();
     const hud = this.root.querySelector(".hud");
     if (!hud || hud.dataset.controls !== state.controls) this.render("hud", this.hudHtml(state));
     this.view = "hud";
@@ -319,6 +321,13 @@ export default class GameUi {
     this.view = "pause";
     this.pauseView = view;
     this.focusDialog();
+  }
+
+  /** Removes the pause layer (if any) so the HUD underneath is visible and clickable again. */
+  hidePause() {
+    if (!this.pauseView && !this.root.querySelector(".pause-scrim")) return;
+    this.root.querySelector(".pause-scrim")?.remove();
+    this.pauseView = null;
   }
 
   showGameOver(state) {

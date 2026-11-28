@@ -33,6 +33,7 @@ Ez a mappa az architekturális review (`review/game-architecture-review.md`) ut�
 | 13 | [13-accessibility.md](13-accessibility.md) | Dialógusok, fókusz, Tab-csapda, Escape |
 | 14 | [14-tooling-lint-format-test.md](14-tooling-lint-format-test.md) | ESLint, Prettier, Vitest |
 | 15 | [15-remaining-work.md](15-remaining-work.md) | **Ami még hátravan**, megvalósítási tervvel és kódmintákkal |
+| 16 | [16-pause-resume-fix.md](16-pause-resume-fix.md) | Javítás: a „Folytatás” nem zárta be a szünetpanelt |
 
 ## Architektúra egy képben
 
