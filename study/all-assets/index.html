@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#062331" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Óceánmacska — összes asset</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Óceánmacska asset-tanulmány">
+          <span class="brand-mark" aria-hidden="true">⇔</span>
+          <span>OCEÁNMACSKA <small>ÖSSZES ASSET · MÉRETARÁNY</small></span>
+        </a>
+        <div class="live-status"><span class="status-dot"></span><span id="asset-status">3D jelenet indítása…</span></div>
+      </header>
+
+      <section class="stage" aria-label="Az összes játékasset közös 3D jelenetben, valós méretarányban">
+        <canvas id="three-canvas" aria-label="Az assetek 3D jelenete"></canvas>
+        <div class="scene-label">
+          <span class="eyebrow">KÖZÖS VILÁG · 1 EGYSÉG = 1 M</span>
+          <h1>Minden asset,<br /><em>egy léptékben.</em></h1>
+        </div>
+        <div class="stage-tools">
+          <button id="toggle-grid" class="chip is-on" type="button" aria-pressed="true">Méteres rács</button>
+          <button id="toggle-water" class="chip is-on" type="button" aria-pressed="true">Vízfelszín</button>
+          <button id="toggle-boxes" class="chip is-on" type="button" aria-pressed="true">Befoglaló dobozok</button>
+          <button id="toggle-play" class="chip is-on" type="button" aria-pressed="true">Mozgás (Space)</button>
+        </div>
+        <div class="stage-footnote"><span>HÚZD A FORGATÁSHOZ</span><span>•</span><span>GÖRGESS A KÖZELÍTÉSHEZ</span><span>•</span><span>KATTINTS EGY KÁRTYÁRA</span></div>
+      </section>
+
+      <section class="asset-deck" aria-label="Assetek listája">
+        <button id="focus-all" class="asset-card overview" type="button">
+          <span class="card-kicker">ÁTTEKINTÉS</span>
+          <strong>Összes asset</strong>
+          <small id="overview-summary">—</small>
+        </button>
+        <div id="asset-list" class="asset-list"></div>
+      </section>
+
+      <footer class="footer">
+        <span>PHASER 3 <b>×</b> THREE.JS</span>
+        <span>ASSET-REGISZTER: SRC/ASSETS.JS</span>
+        <span>STUDY / ALL-ASSETS</span>
+      </footer>
+    </main>
+    <div id="phaser-runtime" aria-hidden="true"></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

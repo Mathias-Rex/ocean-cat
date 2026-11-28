@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import shipModelUrl from "../../../../assets/ocean-liner.glb?url";
 
-const SHIP_LENGTH = 12.7;
+const SHIP_LENGTH = 10.16; // 12.7 × 0.8 — one fifth smaller
 const CAMERA_TARGET = new THREE.Vector3(0, 1.8, 0);
 
 export default class OceanLinerScene extends Phaser.Scene {

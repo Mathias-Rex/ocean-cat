@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#061e29" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Mako — cápaanimációs tanulmány</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Óceánmacska cápaanimációs tanulmány">
+          <span class="brand-mark" aria-hidden="true">≈</span>
+          <span>OCEÁNMACSKA <small>ÉLŐLÉNY-TANULMÁNY / 02</small></span>
+        </a>
+        <div class="live-status"><span class="status-dot"></span><span id="asset-status">3D jelenet indítása…</span></div>
+      </header>
+
+      <section class="stage" aria-label="Animált 3D cápa, mozgó farokkal és állkapoccsal">
+        <canvas id="three-canvas" aria-label="Úszó cápa"></canvas>
+        <div class="stage-wash" aria-hidden="true"></div>
+        <div class="scene-label">
+          <span class="eyebrow">KORALLZÁTONY · 24 M</span>
+          <h1>A mélység<br /><em>kis őre.</em></h1>
+          <p>Nyíló-csukódó állkapocs, ringó farok és cirmos tengerfenék.</p>
+        </div>
+        <div class="spec-card">
+          <span>MAKO / 01</span>
+          <strong>SWIM <small>LOOP</small></strong>
+          <i></i>
+          <span>ÁLLKAPOCS</span>
+          <span>FAROKÚSZÓ</span>
+        </div>
+        <div class="stage-footnote"><span>HÚZD A FORGATÁSHOZ</span><span>•</span><span>GÖRGESS A KÖZELÍTÉSHEZ</span></div>
+      </section>
+
+      <section class="control-deck" aria-label="Cápa animációs vezérlők">
+        <div class="shark-card">
+          <div class="shark-stamp" aria-hidden="true"><span>✦</span></div>
+          <div><strong>Mako</strong><small>ÁLLKAPOCS + FAROK · CIKLIKUS</small></div>
+        </div>
+        <div class="playback">
+          <button id="toggle-play" class="play-button is-playing" type="button" aria-label="Animáció szüneteltetése">
+            <span class="pause-icon" aria-hidden="true"></span>
+          </button>
+          <div class="playback-track"><span class="playback-fill"></span><span class="playback-thumb"></span></div>
+          <span class="loop-label"><span class="loop-icon" aria-hidden="true">↻</span> ÚSZÓCIKLUS</span>
+        </div>
+        <label class="speed-control" for="speed">
+          <span>TEMPÓ</span>
+          <input id="speed" type="range" min="0.5" max="1.8" step="0.1" value="1" />
+          <output id="speed-value" for="speed">1.0×</output>
+        </label>
+      </section>
+
+      <footer class="footer">
+        <span>PHASER 3 <b>×</b> THREE.JS</span>
+        <span>BLENDER RIG · SHARK SWIM 1.0 S</span>
+        <span>STUDY / REEF-SHARK</span>
+      </footer>
+    </main>
+    <div id="phaser-runtime" aria-hidden="true"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
