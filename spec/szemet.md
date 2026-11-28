@@ -1,5 +1,30 @@
-- több értékü szemét van
-- legkevesebb értékü szemetek: a műanyag palack, ami a víz tetején lebeg, az értéke:10 coin , fém dobozos üdítő értéke:10 coin , műanyag zacskó értéke: 5 coin 
-- halász háló: ha üres akkor értéke:15 coin  ha van benne valami akkor az értéke összeadódik a benne lévő szeméttel
-- mobil telefon értéke:30 coin
-- laptop értéke:35 coin
+# Szemét és begyűjtés
+
+## Tárgyak és értékük
+
+Az értékek egy darabra vonatkozó, kiinduló értékek.
+
+| Tárgy | Zóna | Érték |
+|---|---|---:|
+| Műanyag zacskó | Felső | 5 coin |
+| Műanyag palack | Felső, vízfelszín közelében lebeg | 10 coin |
+| Fém üdítős doboz | Felső | 10 coin |
+| Üres halászháló | Alsó | 15 coin |
+| Mobiltelefon | Alsó | 30 coin |
+| Laptop | Alsó | 35 coin |
+
+A halászháló egy tárgynak és egy kapacitásegységnek számít. Ha a háló más szemetet tartalmaz, annak értéke hozzáadódik a háló 15 coin alapértékéhez. A benne lévő szemét nem foglal külön kapacitást.
+
+## Begyűjtés
+
+A tárgyak külön-külön vehetők fel: minden egyes tárgynál külön el kell indítani és be kell fejezni az `E` gomb 2 másodperces nyomva tartását. A macskának a tárgy közelében kell lennie. Amíg az `E` gomb nyomva van, a macska nem mozoghat. Ha a játékos elengedi az `E` gombot a 2 másodperc letelte előtt, a begyűjtési időzítő nullázódik; újabb nyomva tartáskor elölről indul. A tárgy felvétele után a következő tárgyhoz új `E`-nyomva-tartás szükséges.
+
+A felvett tárgy hozzáadódik az aktuális merülés zsákmányához, a teherbírás fogy, és a tárgy eltűnik a területről. A játékos csak a hajónál kapja meg az összes zsákmány pénzértékét. Ha a merülés életvesztés miatt ér véget, az aktuális merülés zsákmánya elvész.
+
+## Teherbírás
+
+Az alap teherbírás 3 tárgy. A HUD mutatja a szabad és felhasznált helyeket, valamint a zsákmány becsült coin értékét. Teli teherbírással új tárgy nem vehető fel; a játékosnak vissza kell térnie a hajóra vagy kapacitásfejlesztést kell vásárolnia.
+
+## Mélységi kockázat–jutalom
+
+Az alsó zónában található telefonok, laptopok és halászhálók többet érnek, de az ottani ellenségsűrűség és a hosszabb felszínre vezető út kockázatosabbá teszi a gyűjtést. A mélyebb zóna tárgyainak pontos eloszlása területenként változhat, de a teljes szemétlista és a tárgyak értéke egy területen belül rögzített.
