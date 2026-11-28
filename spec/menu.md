@@ -14,7 +14,7 @@ Ha elfogy az összes élet, nem ez a menü, hanem a game over-képernyő jelenik
 
 ## Szünet
 
-Az `Escape` játék közben megnyitja a szünetmenüt, és megállítja a játékidőt, az ellenségeket és az oxigénfogyást. A szünetmenüben folytatás, beállítások megnyitása és főmenübe kilépés érhető el. A főmenübe kilépés megerősítést kér, mert az aktuális, még el nem adott zsákmány elveszik.
+Az `Escape` játék közben megnyitja a szünetmenüt, és megállítja a játékidőt, az ellenségeket és az oxigénfogyást. A szünetmenüben folytatás, beállítások megnyitása, a terület újraindítása (ekkor lép életbe a módosított nehézség) és főmenübe kilépés érhető el. A főmenübe kilépés megerősítést kér, mert az aktuális, még el nem adott zsákmány elveszik; a megerősítésnél a „Mégse” az alapértelmezett. Az `Escape` a szünetmenü alnézeteiből (beállítások, megerősítés) a szünet főnézetére lép vissza, onnan folytatja a játékot; a főmenüben az útmutatót és a beállításokat zárja be.
 
 ## Beállítások
 

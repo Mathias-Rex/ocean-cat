@@ -20,18 +20,29 @@ export default class InputController {
     this.onKeyDown = (event) => this.keyDown(event);
     this.onKeyUp = (event) => this.keyUp(event);
     this.onBlur = () => this.release();
-    this.onVisibilityChange = () => { if (document.hidden) this.release(); };
+    this.onVisibilityChange = () => {
+      if (document.hidden) this.release();
+    };
     window.addEventListener("keydown", this.onKeyDown);
     window.addEventListener("keyup", this.onKeyUp);
     window.addEventListener("blur", this.onBlur);
     document.addEventListener("visibilitychange", this.onVisibilityChange);
   }
 
+  /** Switches between the arrow and WASD layouts mid-run; held movement is cleared. */
+  setLayout(layout) {
+    this.keys = LAYOUTS[layout] ?? LAYOUTS.arrows;
+    this.release();
+  }
+
   keyDown(event) {
-    for (const [intent, code] of Object.entries(this.keys)) if (event.code === code) this.state[intent] = true;
-    if (event.code === COLLECT_KEY) this.state.collect = true;
-    if (event.code === FIRE_KEY) {
-      // Keeps Space from also activating a focused menu button.
+    // While a menu control has focus, Space/Enter belong to that control, not to the game.
+    const onUiControl = event.target instanceof Element && Boolean(event.target.closest("button, input, select"));
+    for (const [intent, code] of Object.entries(this.keys))
+      if (event.code === code && !onUiControl) this.state[intent] = true;
+    if (event.code === COLLECT_KEY && !onUiControl) this.state.collect = true;
+    if (event.code === FIRE_KEY && !onUiControl) {
+      // Keeps the page from scrolling or clicking anything while firing.
       event.preventDefault();
       if (!event.repeat) this.firePressed = true;
     }

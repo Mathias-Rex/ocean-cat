@@ -14,6 +14,12 @@ The project uses Phaser 3.90, Three.js 0.179, and Vite 6.4. Run `npm install` an
 
 Each new run randomly scatters seabed rock and coral reef models across the full ocean floor. The decorations use front/back Three.js depth layers while remaining outside gameplay collision.
 
+## Scripts and documentation
+
+- `npm run lint`, `npm run format` / `npm run format:check`, `npm test` (Vitest, `tests/`), `npm run build`.
+- Every change since the architecture review is documented per topic, with code samples, in [`../docs/changes/`](../docs/changes/README.md); remaining work is in `15-remaining-work.md`.
+- User-facing text lives in `src/i18n/hu.js`.
+
 ## Rendering and scale
 
 - Every model is sized from the meter values of `study/all-assets` (`MODEL_SPECS` in `src/config/tuning.js`) at `PIXELS_PER_METER` (120). Static models are merged per material at first use to keep draw calls low.

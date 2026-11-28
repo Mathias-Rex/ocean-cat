@@ -49,12 +49,19 @@ export const PLAYER = Object.freeze({
   pickupHoldMs: 2000,
   pickupRadius: 95,
   invulnerableMs: 1000,
-  start: { x: 300, yBelowSurface: 150 },
+  // The cat starts next to the boat, on the middle screen of the top row (spec/environment.md).
+  start: { offsetFromBoatX: 60, yBelowSurface: 150 },
   surfaceClearance: 20,
   topClearance: 35,
   bottomClearance: 15,
   harpoonOffset: 40,
   spearSpawnOffset: 62,
+  // Harpoon aim: up/down turns the aim by this rate within ±maxAimRadians of the facing (spec/controls.md).
+  aimRate: Math.PI * 0.9,
+  maxAimRadians: Math.PI / 2,
+  aimLineLength: 170,
+  // Hurt feedback: emissive flash on the cat plus a red screen flash (spec/cat.md).
+  hurtFlashMs: 450,
   collision: { type: "ellipse", rx: 46, ry: 26, offsetX: 0, offsetY: 0 },
 });
 
@@ -71,15 +78,23 @@ export const OXYGEN = Object.freeze({
 
 export const ENEMY = Object.freeze({
   shark: {
-    detectionRadius: 310, loseRadius: 450, patrolSpeed: 100, chaseSpeed: 165, damageLives: 1,
-    verticalMargin: 60, collision: { type: "ellipse", rx: 115, ry: 30 },
+    detectionRadius: 310,
+    loseRadius: 450,
+    patrolSpeed: 100,
+    chaseSpeed: 165,
+    damageLives: 1,
+    verticalMargin: 60,
+    collision: { type: "ellipse", rx: 115, ry: 30 },
+    // Bite: the jaw/tail clip plays faster, the shark lunges, then backs off before chasing again.
+    bite: { durationMs: 450, animationSpeed: 3.5, lungeSpeed: 260, retreatMs: 900 },
   },
   urchin: { speed: 48, damageLives: 0.5, seabedOffset: 8, collision: { type: "ellipse", rx: 16, ry: 9 } },
   spear: { speed: 780, cooldownMs: 1100, stunMs: 2100, range: 870, collision: { type: "ellipse", rx: 20, ry: 4 } },
 });
 
 export const BOAT = Object.freeze({
-  x: 260,
+  // Middle screen of the top row (spec/environment.md).
+  x: VIEW.width * 1.5,
   draft: 42,
   bob: { amplitude: 6, speed: 1.1, rollAmplitude: 0.03, rollSpeed: 0.8 },
   // Touching this hitbox docks the cat; it is the single source of truth for docking.
@@ -95,27 +110,32 @@ export const SHOP = Object.freeze({
 });
 
 export const DIFFICULTIES = Object.freeze({
-  easy: { label: "Konnyu", sharks: 2, urchins: 5 },
-  medium: { label: "Kozepes", sharks: 4, urchins: 7 },
-  hard: { label: "Nehez", sharks: 8, urchins: 10 },
+  easy: { sharks: 2, urchins: 5 },
+  medium: { sharks: 4, urchins: 7 },
+  hard: { sharks: 8, urchins: 10 },
 });
 
+// Display names live in src/i18n (TEXT.items[id]).
 export const ITEM_DEFINITIONS = Object.freeze([
-  { id: "bag", name: "Muanyag zacskó", value: 5, collision: { type: "ellipse", rx: 10, ry: 11 } },
-  { id: "bottle", name: "Muanyag palack", value: 10, collision: { type: "ellipse", rx: 17, ry: 6 } },
-  { id: "can", name: "Fem uditos doboz", value: 10, collision: { type: "ellipse", rx: 6, ry: 10 } },
-  { id: "net", name: "Halaszháló", value: 15, collision: { type: "ellipse", rx: 44, ry: 34 } },
-  { id: "phone", name: "Mobiltelefon", value: 30, collision: { type: "ellipse", rx: 8, ry: 11 } },
-  { id: "laptop", name: "Laptop", value: 35, collision: { type: "ellipse", rx: 22, ry: 16 } },
+  { id: "bag", value: 5, collision: { type: "ellipse", rx: 10, ry: 11 } },
+  { id: "bottle", value: 10, collision: { type: "ellipse", rx: 17, ry: 6 } },
+  { id: "can", value: 10, collision: { type: "ellipse", rx: 6, ry: 10 } },
+  { id: "net", value: 15, collision: { type: "ellipse", rx: 44, ry: 34 } },
+  { id: "phone", value: 30, collision: { type: "ellipse", rx: 8, ry: 11 } },
+  { id: "laptop", value: 35, collision: { type: "ellipse", rx: 22, ry: 16 } },
 ]);
 
 // One playable area is configured until the specification provides a level count and contents.
+// A net may hold other trash (`contents`): their value is added to the net and they take no capacity (spec/szemet.md).
 export const INITIAL_AREA = Object.freeze({
-  id: "reef-01", name: "Kek laguna",
+  id: "reef-01",
   collectibles: [
-    { itemId: "bag", x: 640, y: 310 }, { itemId: "bottle", x: 1730, y: 170 },
-    { itemId: "can", x: 1160, y: 530 }, { itemId: "net", x: 2510, y: 1090 },
-    { itemId: "phone", x: 3220, y: 940 }, { itemId: "laptop", x: 1840, y: 1160 },
+    { itemId: "bag", x: 640, y: 310 },
+    { itemId: "bottle", x: 2700, y: 175 },
+    { itemId: "can", x: 1160, y: 530 },
+    { itemId: "net", x: 2510, y: 1090, contents: ["bottle", "can"] },
+    { itemId: "phone", x: 3220, y: 940 },
+    { itemId: "laptop", x: 1840, y: 1160 },
   ],
 });
 
@@ -136,7 +156,8 @@ export const DECORATION = Object.freeze({
   layerSpacing: 110,
   itemsPerLayer: 4,
   horizontalPadding: 90,
-  boatClearanceX: 560,
+  // No decorations within this distance of the boat's x (spec: free space around the boat).
+  boatClearance: 320,
   // Minimum free gap between neighbours of the same row, in px.
   rowGap: 40,
   // Footprint allowance for the random rotation around the vertical axis.

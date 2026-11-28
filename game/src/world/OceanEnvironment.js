@@ -13,7 +13,10 @@ function smoothstep(edge0, edge1, value) {
 // Deterministic rolling dunes; flat right at the play plane so seabed decorations stay seated.
 function seabedHeight(x, z) {
   const farness = smoothstep(40, 700, -z);
-  const dunes = Math.sin(x * 0.006 + z * 0.004) * 0.55 + Math.sin(x * 0.017 - z * 0.011) * 0.3 + Math.sin(x * 0.041 + z * 0.023) * 0.15;
+  const dunes =
+    Math.sin(x * 0.006 + z * 0.004) * 0.55 +
+    Math.sin(x * 0.017 - z * 0.011) * 0.3 +
+    Math.sin(x * 0.041 + z * 0.023) * 0.15;
   return dunes * ENV.seabedRoughness * (0.25 + farness * 2.5) * smoothstep(0, 60, Math.abs(z));
 }
 
@@ -87,7 +90,10 @@ export default class OceanEnvironment {
       colors.set([color.r, color.g, color.b], i * 3);
     }
     geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    this.sky = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthWrite: false }));
+    this.sky = new THREE.Mesh(
+      geometry,
+      new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthWrite: false }),
+    );
     this.sky.renderOrder = -1;
     this.sky.frustumCulled = false;
     this.group.add(this.sky);
@@ -100,7 +106,8 @@ export default class OceanEnvironment {
     for (let i = 0; i < positions.count; i += 1) {
       const x = base[i * 3];
       const z = base[i * 3 + 2];
-      const wave = Math.sin(x * 0.012 + elapsedSeconds * 1.3) * 0.6 + Math.sin(x * 0.027 - elapsedSeconds * 0.9 + z * 0.01) * 0.4;
+      const wave =
+        Math.sin(x * 0.012 + elapsedSeconds * 1.3) * 0.6 + Math.sin(x * 0.027 - elapsedSeconds * 0.9 + z * 0.01) * 0.4;
       positions.setY(i, wave * amplitude * (1 + smoothstep(0, 1500, -z) * 3));
     }
     positions.needsUpdate = true;

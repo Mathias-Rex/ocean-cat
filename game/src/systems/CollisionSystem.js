@@ -24,7 +24,10 @@ export function hitboxPose(entity) {
   return {
     x: entity.x + offsetX * cos - offsetY * sin,
     y: entity.y + offsetX * sin + offsetY * cos,
-    angle, cos, sin, ...extents(hitbox),
+    angle,
+    cos,
+    sin,
+    ...extents(hitbox),
   };
 }
 
@@ -41,7 +44,14 @@ function boundaryTouches(pose, other) {
     const t = (i / BOUNDARY_SAMPLES) * Math.PI * 2;
     const localX = Math.cos(t) * pose.rx;
     const localY = Math.sin(t) * pose.ry;
-    if (insideEllipse(pose.x + localX * pose.cos - localY * pose.sin, pose.y + localX * pose.sin + localY * pose.cos, other)) return true;
+    if (
+      insideEllipse(
+        pose.x + localX * pose.cos - localY * pose.sin,
+        pose.y + localX * pose.sin + localY * pose.cos,
+        other,
+      )
+    )
+      return true;
   }
   return false;
 }
@@ -63,7 +73,9 @@ export function hitboxesOverlap(a, b) {
     const radius = pa.rx + pb.rx;
     return dx * dx + dy * dy <= radius * radius;
   }
-  return insideEllipse(pa.x, pa.y, pb) || insideEllipse(pb.x, pb.y, pa) || boundaryTouches(pa, pb) || boundaryTouches(pb, pa);
+  return (
+    insideEllipse(pa.x, pa.y, pb) || insideEllipse(pb.x, pb.y, pa) || boundaryTouches(pa, pb) || boundaryTouches(pb, pa)
+  );
 }
 
 // Outline geometry is built around the origin and moved with `position`, so its bounding sphere stays
@@ -76,7 +88,13 @@ function makeOutline(hitbox, color) {
     // Game-plane Y points down, Three.js Y points up.
     points.push(new THREE.Vector3(Math.cos(angle) * rx, -Math.sin(angle) * ry, 0));
   }
-  const material = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95, depthTest: false, fog: false });
+  const material = new THREE.LineBasicMaterial({
+    color,
+    transparent: true,
+    opacity: 0.95,
+    depthTest: false,
+    fog: false,
+  });
   const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), material);
   line.renderOrder = 10000;
   line.userData.hitboxKey = `${hitbox.type}:${rx}:${ry}`;

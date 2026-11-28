@@ -61,6 +61,7 @@ export default class ThreeWorld {
     this.sources = new Map();
     this.entities = new Map();
     this.mixers = new Map();
+    this.flashes = new Map();
     this.elapsed = 0;
 
     this.shallowColor = new THREE.Color(ENV.shallowWater);
@@ -71,7 +72,12 @@ export default class ThreeWorld {
     this.scene3d.fog = new THREE.Fog(this.waterColor, ENV.cameraDistance, ENV.cameraDistance + ENV.fogFarShallow);
 
     const fov = THREE.MathUtils.radToDeg(2 * Math.atan(VIEW.height / 2 / ENV.cameraDistance));
-    this.camera = new THREE.PerspectiveCamera(fov, VIEW.width / VIEW.height, 10, ENV.cameraDistance + ENV.skyDistance + 1000);
+    this.camera = new THREE.PerspectiveCamera(
+      fov,
+      VIEW.width / VIEW.height,
+      10,
+      ENV.cameraDistance + ENV.skyDistance + 1000,
+    );
     this.camera.position.set(0, 0, ENV.cameraDistance);
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
@@ -147,7 +153,9 @@ export default class ThreeWorld {
       if (!child.isMesh) return;
       child.castShadow = false;
       child.receiveShadow = false;
-      child.material = Array.isArray(child.material) ? child.material.map((material) => material.clone()) : child.material.clone();
+      child.material = Array.isArray(child.material)
+        ? child.material.map((material) => material.clone())
+        : child.material.clone();
     });
     const oriented = new THREE.Group();
     oriented.add(model);
@@ -181,7 +189,10 @@ export default class ThreeWorld {
   }
 
   attachBox(entity, size, color) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshStandardMaterial({ color, roughness: 0.72 }));
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(...size),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.72 }),
+    );
     mesh.userData.generatedGeometry = true;
     this.attachEntity(entity, mesh);
   }
@@ -192,7 +203,43 @@ export default class ThreeWorld {
     else this.attachBox(entity, fallbackSize, fallbackColor);
   }
 
+  /** Plays an entity's looping clip faster or slower (1 = normal), e.g. the shark's jaw during a bite. */
+  setAnimationSpeed(entity, speed) {
+    const mixer = this.mixers.get(entity.id);
+    if (mixer) mixer.timeScale = speed;
+  }
+
+  /** Tints an entity's materials toward `color` and fades back over `durationMs` (hurt feedback). */
+  flash(entity, color, durationMs) {
+    const object = this.entities.get(entity.id);
+    if (!object) return;
+    const materials = [];
+    object.traverse((child) => {
+      for (const material of Array.isArray(child.material) ? child.material : child.material ? [child.material] : []) {
+        if (material.emissive) materials.push({ material, original: material.emissive.clone() });
+      }
+    });
+    const previous = this.flashes.get(entity.id);
+    if (previous) for (const entry of previous.materials) entry.material.emissive.copy(entry.original);
+    this.flashes.set(entity.id, {
+      materials,
+      color: new THREE.Color(color),
+      remaining: durationMs,
+      duration: durationMs,
+    });
+  }
+
+  updateFlashes(deltaMs) {
+    for (const [id, flash] of this.flashes) {
+      flash.remaining = Math.max(0, flash.remaining - deltaMs);
+      const strength = flash.remaining / flash.duration;
+      for (const entry of flash.materials) entry.material.emissive.copy(entry.original).lerp(flash.color, strength);
+      if (flash.remaining <= 0) this.flashes.delete(id);
+    }
+  }
+
   detachEntity(entity) {
+    this.flashes.delete(entity.id);
     const object = this.entities.get(entity.id);
     if (!object) return;
     object.removeFromParent();
@@ -228,6 +275,7 @@ export default class ThreeWorld {
     this.applyDepth(depth, focusX, focusY);
     this.environment.update(this.elapsed, this.camera);
     this.mixers.forEach((mixer) => mixer.update(deltaSeconds));
+    this.updateFlashes(deltaSeconds * 1000);
     this.renderer.render(this.scene3d, this.camera);
   }
 

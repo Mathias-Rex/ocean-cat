@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import WorldEntity from "./WorldEntity.js";
 import SwimOrientation from "./SwimOrientation.js";
-import { BOAT, BUBBLES, DECORATION, ENEMY, ITEM_DEFINITIONS, PLAYER, WORLD } from "../config/tuning.js";
+import { BOAT, BUBBLES, DECORATION, ENEMY, PLAYER, WORLD } from "../config/tuning.js";
+import { createPickupDefinition } from "../state/items.js";
+import { TEXT } from "../i18n/index.js";
 
 const copyHitbox = (box) => ({ ...box });
 const horizontalHeading = (facingX) => (facingX < 0 ? Math.PI : 0);
@@ -9,16 +11,27 @@ const clampX = (x) => THREE.MathUtils.clamp(x, WORLD.edgePadding, WORLD.width - 
 
 /** Phaser-side owner of the procedural environment (seabed, surface, sky); ThreeWorld renders it. */
 export class EnvironmentEntity extends WorldEntity {
-  constructor(scene) { super(scene, "environment", 0, 0, { collisionEnabled: false }); }
+  constructor(scene) {
+    super(scene, "environment", 0, 0, { collisionEnabled: false });
+  }
 }
 
 export class SeabedDecorationEntity extends WorldEntity {
   constructor(scene, kind, x, renderZ, scale, rotationY) {
     super(scene, `seabed-decoration-${kind}`, x, WORLD.seabedY + DECORATION.seabedOffsetY, {
-      renderZ, collisionEnabled: false, hitbox: null, group: "decoration",
+      renderZ,
+      collisionEnabled: false,
+      hitbox: null,
+      group: "decoration",
     });
     const isReef = kind === "coralReef";
-    scene.worldView.attachModelOrBox(this, kind, isReef ? [264, 144, 168] : [145, 86, 103], isReef ? 0xd45c74 : 0x716d62, { scale });
+    scene.worldView.attachModelOrBox(
+      this,
+      kind,
+      isReef ? [264, 144, 168] : [145, 86, 103],
+      isReef ? 0xd45c74 : 0x716d62,
+      { scale },
+    );
     this.visual.rotation.y = rotationY;
     this.opacity = 1;
     // Decorations in front of the play plane cover it; they fade when something playable is behind them.
@@ -51,8 +64,13 @@ export class SeabedDecorationEntity extends WorldEntity {
     const screenY = scene.cameraY + (this.y - scene.cameraY) * p;
     return targets.some((target) => {
       if (!target?.active || target.destroyed) return false;
-      const reach = target.hitbox ? Math.max(target.hitbox.rx ?? target.hitbox.radius, target.hitbox.ry ?? target.hitbox.radius) : 0;
-      return Math.abs(target.x - screenX) < this.halfWidth * p + reach && Math.abs(target.y - screenY) < this.halfHeight * p + reach;
+      const reach = target.hitbox
+        ? Math.max(target.hitbox.rx ?? target.hitbox.radius, target.hitbox.ry ?? target.hitbox.radius)
+        : 0;
+      return (
+        Math.abs(target.x - screenX) < this.halfWidth * p + reach &&
+        Math.abs(target.y - screenY) < this.halfHeight * p + reach
+      );
     });
   }
 
@@ -60,7 +78,8 @@ export class SeabedDecorationEntity extends WorldEntity {
     if (!this.covers) return;
     const target = this.coversAny(this.scene.coverTargets()) ? DECORATION.coverOpacity : 1;
     const step = DECORATION.coverFadeRate * dt;
-    this.opacity = Math.abs(target - this.opacity) <= step ? target : this.opacity + Math.sign(target - this.opacity) * step;
+    this.opacity =
+      Math.abs(target - this.opacity) <= step ? target : this.opacity + Math.sign(target - this.opacity) * step;
     for (const material of this.materials) material.opacity = this.opacity;
   }
 }
@@ -68,7 +87,10 @@ export class SeabedDecorationEntity extends WorldEntity {
 export class BubbleEntity extends WorldEntity {
   constructor(scene, x, y, radius) {
     super(scene, "bubble", x, y, { collisionEnabled: false });
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 10, 8), new THREE.MeshBasicMaterial({ color: 0xb7f7ff, transparent: true, opacity: 0.36 }));
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(radius, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xb7f7ff, transparent: true, opacity: 0.36 }),
+    );
     mesh.userData.generatedGeometry = true;
     scene.worldView.attachEntity(this, mesh);
     this.speed = BUBBLES.minSpeed + Math.random() * (BUBBLES.maxSpeed - BUBBLES.minSpeed);
@@ -84,7 +106,11 @@ export class BubbleEntity extends WorldEntity {
 /** The boat floats at the surface; its hitbox is the docking zone. */
 export class BoatEntity extends WorldEntity {
   constructor(scene, x, waterlineY) {
-    super(scene, "boat", x, waterlineY + BOAT.draft, { hitbox: copyHitbox(BOAT.collision), group: "boat", collisionEnabled: false });
+    super(scene, "boat", x, waterlineY + BOAT.draft, {
+      hitbox: copyHitbox(BOAT.collision),
+      group: "boat",
+      collisionEnabled: false,
+    });
     this.baseY = this.y;
     scene.worldView.attachModelOrBox(this, "ship", [500, 150, 60], 0xe8d9b1);
   }
@@ -101,7 +127,8 @@ export class PlayerEntity extends WorldEntity {
     this.collisionMask.add("shark");
     this.collisionMask.add("urchin");
     this.facingX = 1;
-    this.aimAngle = 0;
+    // Harpoon aim relative to the facing direction: negative is up, positive is down (±PLAYER.maxAimRadians).
+    this.aimOffset = 0;
     this.pickupTarget = null;
     this.pickupMs = 0;
     this.harpoonCooldown = 0;
@@ -112,9 +139,9 @@ export class PlayerEntity extends WorldEntity {
     scene.worldView.attachModelOrBox(this, "cat", [132, 57, 40], 0xe7c8a5);
   }
 
-  /** Aim direction of the harpoon: horizontal along the facing, or straight up/down. */
+  /** Screen-space aim of the harpoon: the aim offset mirrored to the side the cat faces. */
   get aimHeading() {
-    return this.aimAngle === 0 ? horizontalHeading(this.facingX) : this.aimAngle;
+    return this.facingX < 0 ? Math.PI - this.aimOffset : this.aimOffset;
   }
 
   update(dt, deltaMs) {
@@ -122,7 +149,13 @@ export class PlayerEntity extends WorldEntity {
     const input = scene.controls.state;
     this.invulnerableMs = Math.max(0, this.invulnerableMs - deltaMs);
     this.harpoonCooldown = Math.max(0, this.harpoonCooldown - deltaMs);
-    this.aimAngle = input.up ? -Math.PI / 2 : input.down ? Math.PI / 2 : 0;
+    // Up/down turn the aim continuously within ±90° of the head (spec/controls.md); it stays when released.
+    const aimInput = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+    this.aimOffset = THREE.MathUtils.clamp(
+      this.aimOffset + aimInput * PLAYER.aimRate * dt,
+      -PLAYER.maxAimRadians,
+      PLAYER.maxAimRadians,
+    );
 
     const collecting = input.collect;
     if (collecting && this.pickupTarget) {
@@ -141,7 +174,10 @@ export class PlayerEntity extends WorldEntity {
     if (this.autoSurface) {
       moveY = -1;
       this.y = Math.max(surfaceLimit, this.y - PLAYER.autoSurfaceSpeed * dt);
-      if (this.y <= surfaceLimit) { this.autoSurface = false; this.hasSurfaced = true; }
+      if (this.y <= surfaceLimit) {
+        this.autoSurface = false;
+        this.hasSurfaced = true;
+      }
     } else if (this.hasSurfaced) {
       // Out of oxygen: the cat can only paddle along the surface back to the boat.
       this.y = Math.min(this.y, surfaceLimit);
@@ -161,7 +197,11 @@ export class PlayerEntity extends WorldEntity {
     this.orientation.update(dt, swimming ? Math.atan2(moveY, moveX) : horizontalHeading(this.facingX));
 
     this.x = clampX(this.x);
-    this.y = THREE.MathUtils.clamp(this.y, WORLD.surfaceY - PLAYER.topClearance, WORLD.seabedY - PLAYER.bottomClearance);
+    this.y = THREE.MathUtils.clamp(
+      this.y,
+      WORLD.surfaceY - PLAYER.topClearance,
+      WORLD.seabedY - PLAYER.bottomClearance,
+    );
     // Blink while invulnerable after a hit (spec/cat.md).
     this.visible = this.invulnerableMs <= 0 || Math.floor(this.invulnerableMs / 100) % 2 === 0;
     this.pickupTarget = this.findPickup();
@@ -175,7 +215,10 @@ export class PlayerEntity extends WorldEntity {
     for (const pickup of this.scene.pickups) {
       if (!pickup.active) continue;
       const d = Math.hypot(this.x - pickup.x, this.y - pickup.y);
-      if (d < distance) { nearest = pickup; distance = d; }
+      if (d < distance) {
+        nearest = pickup;
+        distance = d;
+      }
     }
     return nearest;
   }
@@ -192,12 +235,16 @@ export class PlayerEntity extends WorldEntity {
     if (!this.scene.state.upgrades.harpoon || this.harpoonCooldown > 0) return;
     this.harpoonCooldown = ENEMY.spear.cooldownMs;
     const angle = this.aimHeading;
-    this.scene.spawnSpear(this.x + Math.cos(angle) * PLAYER.spearSpawnOffset, this.y + Math.sin(angle) * PLAYER.spearSpawnOffset, angle);
+    this.scene.spawnSpear(
+      this.x + Math.cos(angle) * PLAYER.spearSpawnOffset,
+      this.y + Math.sin(angle) * PLAYER.spearSpawnOffset,
+      angle,
+    );
   }
 
   onCollision(other) {
-    if (other.collisionGroup === "shark") this.scene.damage(ENEMY.shark.damageLives, "Capaharapas");
-    if (other.collisionGroup === "urchin") this.scene.damage(ENEMY.urchin.damageLives, "Tengeri sun");
+    if (other.collisionGroup === "shark") this.scene.damage(ENEMY.shark.damageLives, TEXT.damage.shark);
+    if (other.collisionGroup === "urchin") this.scene.damage(ENEMY.urchin.damageLives, TEXT.damage.urchin);
   }
 }
 
@@ -207,6 +254,21 @@ export class HarpoonEntity extends WorldEntity {
     this.player = player;
     this.orientation = new SwimOrientation(player.aimHeading);
     scene.worldView.attachModelOrBox(this, "harpoon", [44, 14, 6], 0x9a6543);
+    this.addAimLine();
+  }
+
+  /** Thin aiming line along the harpoon's +X axis; it turns with the harpoon's orientation. */
+  addAimLine() {
+    const geometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(24, 0, 0),
+      new THREE.Vector3(24 + PLAYER.aimLineLength, 0, 0),
+    ]);
+    const line = new THREE.Line(
+      geometry,
+      new THREE.LineBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0.45 }),
+    );
+    line.userData.generatedGeometry = true;
+    this.visual?.add(line);
   }
   update(dt) {
     const player = this.player;
@@ -218,12 +280,17 @@ export class HarpoonEntity extends WorldEntity {
 }
 
 export class PickupEntity extends WorldEntity {
-  constructor(scene, item, x, y) {
-    const definition = ITEM_DEFINITIONS.find((entry) => entry.id === item);
-    super(scene, `pickup-${item}`, x, y, { hitbox: copyHitbox(definition.collision), group: "pickup", collisionEnabled: false });
-    this.definition = { ...definition, shortName: definition.name.slice(0, 9) };
+  /** @param {{itemId: string, x: number, y: number, contents?: string[]}} entry one INITIAL_AREA collectible */
+  constructor(scene, entry) {
+    const definition = createPickupDefinition(entry);
+    super(scene, `pickup-${entry.itemId}`, entry.x, entry.y, {
+      hitbox: copyHitbox(definition.collision),
+      group: "pickup",
+      collisionEnabled: false,
+    });
+    this.definition = definition;
     const { rx, ry } = definition.collision;
-    scene.worldView.attachModelOrBox(this, item, [rx * 2, ry * 2, Math.min(rx, ry)], 0xd7e6e9);
+    scene.worldView.attachModelOrBox(this, entry.itemId, [rx * 2, ry * 2, Math.min(rx, ry)], 0xd7e6e9);
   }
 }
 
@@ -234,42 +301,82 @@ export class SharkEntity extends WorldEntity {
     this.collisionMask.add("spear");
     this.direction = Math.random() < 0.5 ? -1 : 1;
     this.stunnedMs = 0;
+    this.biteMs = 0;
+    this.retreatMs = 0;
     this.isChasing = false;
     this.orientation = new SwimOrientation(horizontalHeading(this.direction));
     scene.worldView.attachModelOrBox(this, "shark", [312, 70, 50], 0x536d85);
   }
+
   update(dt, deltaMs) {
+    const shark = ENEMY.shark;
+    const player = this.scene.player;
     if (this.stunnedMs > 0) {
       this.stunnedMs -= deltaMs;
+      if (this.stunnedMs <= 0) this.world.setAnimationSpeed(this, 1);
       this.orientation.update(dt, this.orientation.heading);
       return;
     }
-    const shark = ENEMY.shark;
-    const player = this.scene.player;
-    const dist = Math.hypot(player.x - this.x, player.y - this.y);
-    if (this.isChasing && dist > shark.loseRadius) this.isChasing = false;
-    else if (!this.isChasing && dist < shark.detectionRadius) this.isChasing = true;
-    let heading;
-    if (this.isChasing) {
-      heading = Math.atan2(player.y - this.y, player.x - this.x);
-      this.x += Math.cos(heading) * shark.chaseSpeed * dt;
-      this.y += Math.sin(heading) * shark.chaseSpeed * dt;
+    let heading = this.orientation.heading;
+    if (this.biteMs > 0) {
+      // Bite: lunge along the current heading while the jaw clip runs fast (spec/enemy.md).
+      this.biteMs -= deltaMs;
+      this.x += Math.cos(heading) * shark.bite.lungeSpeed * dt;
+      this.y += Math.sin(heading) * shark.bite.lungeSpeed * dt;
+      if (this.biteMs <= 0) this.world.setAnimationSpeed(this, 1);
+    } else if (this.retreatMs > 0) {
+      // After a bite the shark backs off so it does not stay glued to the cat.
+      this.retreatMs -= deltaMs;
+      heading = Math.atan2(this.y - player.y, this.x - player.x);
+      this.x += Math.cos(heading) * shark.patrolSpeed * dt;
+      this.y += Math.sin(heading) * shark.patrolSpeed * dt;
       this.direction = Math.cos(heading) < 0 ? -1 : 1;
     } else {
-      this.x += this.direction * shark.patrolSpeed * dt;
-      if (this.x <= WORLD.edgePadding || this.x >= WORLD.width - WORLD.edgePadding) this.direction *= -1;
-      heading = horizontalHeading(this.direction);
+      const dist = Math.hypot(player.x - this.x, player.y - this.y);
+      if (this.isChasing && dist > shark.loseRadius) this.isChasing = false;
+      else if (!this.isChasing && dist < shark.detectionRadius) this.isChasing = true;
+      if (this.isChasing) {
+        heading = Math.atan2(player.y - this.y, player.x - this.x);
+        this.x += Math.cos(heading) * shark.chaseSpeed * dt;
+        this.y += Math.sin(heading) * shark.chaseSpeed * dt;
+        this.direction = Math.cos(heading) < 0 ? -1 : 1;
+      } else {
+        this.x += this.direction * shark.patrolSpeed * dt;
+        if (this.x <= WORLD.edgePadding || this.x >= WORLD.width - WORLD.edgePadding) this.direction *= -1;
+        heading = horizontalHeading(this.direction);
+      }
     }
     this.x = clampX(this.x);
     this.y = THREE.MathUtils.clamp(this.y, WORLD.surfaceY + shark.verticalMargin, WORLD.seabedY - shark.verticalMargin);
     this.orientation.update(dt, heading);
   }
-  stun() { this.stunnedMs = ENEMY.spear.stunMs; this.isChasing = false; }
+
+  onCollision(other) {
+    if (other.collisionGroup === "player" && this.stunnedMs <= 0) this.bite();
+  }
+
+  bite() {
+    const bite = ENEMY.shark.bite;
+    this.biteMs = bite.durationMs;
+    this.retreatMs = bite.retreatMs;
+    this.isChasing = false;
+    this.world.setAnimationSpeed(this, bite.animationSpeed);
+  }
+
+  stun() {
+    this.stunnedMs = ENEMY.spear.stunMs;
+    this.biteMs = 0;
+    this.isChasing = false;
+    this.world.setAnimationSpeed(this, 0.2);
+  }
 }
 
 export class UrchinEntity extends WorldEntity {
   constructor(scene, x) {
-    super(scene, "urchin", x, WORLD.seabedY - ENEMY.urchin.seabedOffset, { hitbox: copyHitbox(ENEMY.urchin.collision), group: "urchin" });
+    super(scene, "urchin", x, WORLD.seabedY - ENEMY.urchin.seabedOffset, {
+      hitbox: copyHitbox(ENEMY.urchin.collision),
+      group: "urchin",
+    });
     this.collisionMask.add("player");
     scene.worldView.attachModelOrBox(this, "urchin", [33, 14, 33], 0x756584);
   }

@@ -12,7 +12,12 @@ const app = {
   models: {},
   loadFailures: [],
   audio,
-  ui: new GameUi(document.querySelector("#ui-root"), document.querySelector("#toast-region"), audio),
+  ui: new GameUi(
+    document.querySelector("#ui-root"),
+    document.querySelector("#toast-region"),
+    audio,
+    document.querySelector("#damage-flash"),
+  ),
   loadAssets: (progress) => AssetLoader.loadAll(progress),
 };
 
@@ -31,4 +36,11 @@ game.registry.set(APP_KEY, app);
 // Dev-only handle for inspecting the running game from the browser console.
 if (import.meta.env.DEV) window.__oceanCatGame = game;
 
-window.addEventListener("beforeunload", () => { audio.destroy(); game.destroy(true); }, { once: true });
+window.addEventListener(
+  "beforeunload",
+  () => {
+    audio.destroy();
+    game.destroy(true);
+  },
+  { once: true },
+);

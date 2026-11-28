@@ -13,7 +13,7 @@ A játékos a menüben választhat az alábbi két mozgáskiosztás közül. Csa
 | Szünet / vissza | Escape | Escape |
 | Debug mód be/ki | F2 | F2 |
 
-A szigony célzási vonala a macska fejéből indul. A fej a macska előreirányához képest 90 fokkal felfelé vagy lefelé fordítható; a fel/le, illetve W/S bemenet állítja a szögét. A `Space` elsüti a szigonyt a beállított irányba. A menük billentyűzettel és mutatóeszközzel is kezelhetők.
+A szigony célzási vonala a macska fejéből indul, és látható. A fej a macska előreirányához képest 90 fokkal felfelé vagy lefelé fordítható; a fel/le, illetve W/S bemenet folyamatosan állítja a szögét, és elengedés után a beállított szög megmarad. A célzás a nézési irányhoz képest értendő, ezért megforduláskor tükröződik. A `Space` elsüti a szigonyt a beállított irányba. A menük billentyűzettel és mutatóeszközzel is kezelhetők.
 
 Az `F2` ki/be kapcsolja a debug módot, amely kirajzolja a pályán lévő kör- és ellipszishitboxokat. A mód a fejlesztői szerveren (`npm run dev`) alapértelmezés szerint aktív, a kiadott (GitHub Pages) buildben alapértelmezés szerint kikapcsolt. Bekapcsolva az oxigén nem fogy, és a macska nem veszít életet; bekapcsoláskor az oxigén teljesen feltöltődik. A hitboxok továbbra is csak vizuális jelzések, az ütközésvizsgálat és a játékmenet sebessége nem változik.
 

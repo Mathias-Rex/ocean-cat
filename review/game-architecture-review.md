@@ -20,7 +20,9 @@
 >   - Az environment entitás eltolta a teljes környezetet: ez volt a vízen látszó „doboz”.
 >   - Statikus modellek összevonása: kb. 1 400 helyett kb. 340 rajzolási hívás képkockánként.
 >
-> **Hátravan:** 6/6 (több terület), 6/8 (SettingsStore, SFX, némítás), tutorial, a szünetmenüben beállítások és kilépés-megerősítés, cápa-irányjelző és minimap, ékezetes szövegek és i18n, fókuszkezelés, Prettier/ESLint/Vitest. Ezenkívül a hajó a spec szerint a középső képernyőn lenne, a hitboxok nem forognak a macskával, és a JS csomag kb. 2 MB.
+> **Frissítés 3 (2026-11-28):** elkészült a szünetmenü (beállítások, terület újraindítása, kilépés-megerősítés), a kisebb spec-eltérések javítása (hajó középen, folyamatos célzás, nehézségváltás, harapás- és sérülésanimáció, háló tartalma), az i18n-szótár ékezetekkel, a hozzáférhetőség (dialógusok, fókusz, Tab-csapda, Escape) és az ESLint/Prettier/Vitest. Minden változtatás témánként dokumentálva van a `docs/changes/` mappában; a hátralévő munka tervvel és kódmintákkal: `docs/changes/15-remaining-work.md`.
+>
+> **Korábbi hátralék (frissítés 2 szerint):** 6/6 (több terület), 6/8 (SettingsStore, SFX, némítás), tutorial, a szünetmenüben beállítások és kilépés-megerősítés, cápa-irányjelző és minimap, ékezetes szövegek és i18n, fókuszkezelés, Prettier/ESLint/Vitest. Ezenkívül a hajó a spec szerint a középső képernyőn lenne, a hitboxok nem forognak a macskával, és a JS csomag kb. 2 MB.
 
 ---
 
