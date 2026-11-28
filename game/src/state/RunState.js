@@ -23,6 +23,7 @@ export default class RunState {
     this.isDead = false;
     this.isWon = false;
     this.elapsedSeconds = 0;
+    this.threatNearby = false;
   }
 
   get capacity() {

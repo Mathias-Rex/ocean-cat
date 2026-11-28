@@ -1,10 +1,13 @@
 import oceanLinerUrl from "../../assets/ocean-liner.glb?url";
-import swimmingCatUrl from "../../study/cat-anim/cat-swim-rigged.glb?url";
+// Copy of study/cat-anim/cat-swim-rigged.glb; re-copy it here after rebuilding the rig in that study.
+import swimmingCatUrl from "../../assets/cat-swim-rigged.glb?url";
 import sharkUrl from "../../assets/reef-shark.glb?url";
 import seaUrchinUrl from "../../assets/sea-urchin.glb?url";
+import bagUrl from "../../assets/trash-bag.glb?url";
 import bottleUrl from "../../assets/trash-bottle.glb?url";
 import canUrl from "../../assets/trash-can.glb?url";
 import netUrl from "../../assets/trash-net.glb?url";
+import phoneUrl from "../../assets/trash-phone.glb?url";
 import laptopUrl from "../../assets/trash-laptop.glb?url";
 import seabedRockUrl from "../../assets/seabed-rock.glb?url";
 import coralReefUrl from "../../assets/coral-reef.glb?url";
@@ -19,9 +22,11 @@ export const MODEL_URLS = Object.freeze({
   cat: swimmingCatUrl,
   shark: sharkUrl,
   urchin: seaUrchinUrl,
+  bag: bagUrl,
   bottle: bottleUrl,
   can: canUrl,
   net: netUrl,
+  phone: phoneUrl,
   laptop: laptopUrl,
   seabedRock: seabedRockUrl,
   coralReef: coralReefUrl,

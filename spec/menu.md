@@ -6,11 +6,11 @@ A játék betöltésekor a főmenü jelenik meg. Innen új játék indítható, 
 
 ## Hajó adásvételi menü
 
-Ez a menü a hajónál elérhető adásvételi pont: a játékos itt adhatja el a nála lévő zsákmányt, és itt vásárolhat fejlesztéseket. A menü akkor jelenik meg, amikor a macska a hajóhoz ér, illetve amikor életvesztés után visszakerül a hajóra. Ez ugyanannak a folyamatos játékmenetnek a felülete, nem külön játékkör vagy új merülésindító képernyő.
+Ez a menü a hajónál elérhető adásvételi pont: a játékos itt adhatja el a nála lévő zsákmányt, és itt vásárolhat fejlesztéseket. A menü akkor jelenik meg, amikor a macska a hajó hitboxához ér; a kezdéskor a hajó mellől induló macskánál csak azután, hogy egyszer eltávolodott a hajótól. Ez ugyanannak a folyamatos játékmenetnek a felülete, nem külön játékkör vagy új merülésindító képernyő.
 
 Amíg a menü látható, az oxigénfogyás, az ellenségek és minden játékmeneti mozgás szünetel. A hajóhoz éréskor elindul az oxigén 8 másodperces feltöltése, amely a menü alatt is halad. A menüben látszik a coin egyenleg, az életek száma, a fejlesztések, a terület megtisztítási aránya, az eladható zsákmány értéke és az oxigén töltöttsége. A játékos a menü bezárásával ugyanott folytatja a játékmenetet.
 
-Ha az élet elfogyása miatt került vissza a macska, a menü jelzi az elvesztett zsákmányt és a terület állapotát. Az elveszett zsákmányt nem lehet eladni; a korábban megszerzett pénz és fejlesztések megmaradnak.
+Ha elfogy az összes élet, nem ez a menü, hanem a game over-képernyő jelenik meg, és a futam véget ér (lásd `game.md`).
 
 ## Szünet
 

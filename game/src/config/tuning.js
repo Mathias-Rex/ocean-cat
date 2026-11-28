@@ -1,30 +1,96 @@
+// Gameplay and presentation tuning. Values marked as starting values in spec/ live here so
+// balancing changes touch one file. Distances are game-plane pixels unless noted.
+
 export const VIEW = Object.freeze({ width: 1280, height: 720 });
 
 export const WORLD = Object.freeze({
-  columns: 3, rows: 2, screenWidth: VIEW.width, screenHeight: VIEW.height,
-  surfaceY: 150, seabedY: VIEW.height * 2 - 58,
+  columns: 3,
+  rows: 2,
+  width: VIEW.width * 3,
+  height: VIEW.height * 2,
+  surfaceY: 150,
+  seabedY: VIEW.height * 2 - 58,
+  edgePadding: 60,
 });
 
+// Shared model scale: model sizes come from the all-assets study in meters (spec/environment.md).
+export const PIXELS_PER_METER = 120;
+
+// Target size of each model's bounding box. `forward` names the model axis its nose points along;
+// every model is re-oriented so it faces +X with its up side on +Y before gameplay rotation.
+export const MODEL_SPECS = Object.freeze({
+  ship: { meters: 4.16, axis: "x", anchor: "bottom" },
+  cat: { meters: 1.1, axis: "longest", forward: "z", skinned: true, animation: true },
+  shark: { meters: 2.6, axis: "longest", skinned: true, animation: true },
+  urchin: { meters: 0.275, axis: "longest", animation: true },
+  bag: { meters: 0.165, axis: "longest" },
+  bottle: { meters: 0.275, axis: "longest" },
+  can: { meters: 0.165, axis: "longest" },
+  net: { meters: 0.726, axis: "longest" },
+  // The phone lies flat in its export; stand it up so its screen faces the camera.
+  phone: { meters: 0.165, axis: "longest", rotationX: -Math.PI / 2 },
+  laptop: { meters: 0.363, axis: "longest" },
+  harpoon: { meters: 0.363, axis: "longest" },
+  harpoonSpear: { meters: 0.341, axis: "longest" },
+  seabedRock: { meters: 1.21, axis: "longest" },
+  coralReef: { meters: 2.2, axis: "longest" },
+});
+
+// Swimmers turn toward their heading around the screen normal and roll around their long axis to keep the belly down.
+export const SWIM = Object.freeze({ turnRate: 9, rollRate: 12, levelRate: 4 });
+
 export const PLAYER = Object.freeze({
-  startLives: 3, maxPurchasedLives: 2, baseCapacity: 3, speed: 220,
-  finMultiplier: 1.5, pickupHoldMs: 2000,
-  collision: { type: "ellipse", rx: 34, ry: 22, offsetX: 0, offsetY: 0 },
+  startLives: 3,
+  baseCapacity: 3,
+  speed: 300,
+  finMultiplier: 1.5,
+  surfaceSpeed: 300,
+  autoSurfaceSpeed: 175,
+  pickupHoldMs: 2000,
+  pickupRadius: 95,
+  invulnerableMs: 1000,
+  start: { x: 300, yBelowSurface: 150 },
+  surfaceClearance: 20,
+  topClearance: 35,
+  bottomClearance: 15,
+  harpoonOffset: 40,
+  spearSpawnOffset: 62,
+  collision: { type: "ellipse", rx: 46, ry: 26, offsetX: 0, offsetY: 0 },
 });
 
 export const OXYGEN = Object.freeze({
-  baseSeconds: 60, refillSeconds: 8, damageEveryMs: 5000, damageLives: 0.5,
-  warnings: [25, 10], upgradePercent: 25, maxUpgrades: 4,
+  baseSeconds: 60,
+  refillSeconds: 8,
+  damageEveryMs: 5000,
+  damageLives: 0.5,
+  warningPercent: 25,
+  criticalPercent: 10,
+  upgradePercent: 25,
+  maxUpgrades: 4,
 });
 
 export const ENEMY = Object.freeze({
-  shark: { detectionRadius: 220, loseRadius: 320, patrolSpeed: 72, chaseSpeed: 118, damageLives: 1, collision: { type: "ellipse", rx: 56, ry: 27 } },
-  urchin: { speed: 34, damageLives: 0.5, collision: { type: "circle", radius: 18 } },
-  spear: { speed: 560, cooldownMs: 1100, stunMs: 2100, range: 620, collision: { type: "ellipse", rx: 25, ry: 7 } },
+  shark: {
+    detectionRadius: 310, loseRadius: 450, patrolSpeed: 100, chaseSpeed: 165, damageLives: 1,
+    verticalMargin: 60, collision: { type: "ellipse", rx: 115, ry: 30 },
+  },
+  urchin: { speed: 48, damageLives: 0.5, seabedOffset: 8, collision: { type: "ellipse", rx: 16, ry: 9 } },
+  spear: { speed: 780, cooldownMs: 1100, stunMs: 2100, range: 870, collision: { type: "ellipse", rx: 20, ry: 4 } },
+});
+
+export const BOAT = Object.freeze({
+  x: 260,
+  draft: 42,
+  bob: { amplitude: 6, speed: 1.1, rollAmplitude: 0.03, rollSpeed: 0.8 },
+  // Touching this hitbox docks the cat; it is the single source of truth for docking.
+  collision: { type: "ellipse", rx: 260, ry: 80, offsetX: 0, offsetY: -60 },
 });
 
 export const SHOP = Object.freeze({
-  extraLife: { price: 125, maxPurchases: 2 }, fins: { price: 50, maxPurchases: 1 },
-  harpoon: { price: 100, maxPurchases: 1 }, capacity: { price: 100, maxPurchases: 2 },
+  extraLife: { price: 125, maxPurchases: 2 },
+  fins: { price: 50, maxPurchases: 1 },
+  harpoon: { price: 100, maxPurchases: 1 },
+  capacity: { price: 100, maxPurchases: 2 },
   oxygen: { price: 75, maxPurchases: OXYGEN.maxUpgrades },
 });
 
@@ -35,12 +101,12 @@ export const DIFFICULTIES = Object.freeze({
 });
 
 export const ITEM_DEFINITIONS = Object.freeze([
-  { id: "bag", name: "Muanyag zacskó", value: 5, visual: "box", box: [27, 36, 12], collision: { type: "ellipse", rx: 13, ry: 16 } },
-  { id: "bottle", name: "Muanyag palack", value: 10, visual: "model", collision: { type: "ellipse", rx: 14, ry: 23 } },
-  { id: "can", name: "Fem uditos doboz", value: 10, visual: "model", collision: { type: "ellipse", rx: 13, ry: 19 } },
-  { id: "net", name: "Halaszháló", value: 15, visual: "model", collision: { type: "ellipse", rx: 33, ry: 25 } },
-  { id: "phone", name: "Mobiltelefon", value: 30, visual: "box", box: [24, 40, 9], collision: { type: "ellipse", rx: 14, ry: 22 } },
-  { id: "laptop", name: "Laptop", value: 35, visual: "model", collision: { type: "ellipse", rx: 28, ry: 20 } },
+  { id: "bag", name: "Muanyag zacskó", value: 5, collision: { type: "ellipse", rx: 10, ry: 11 } },
+  { id: "bottle", name: "Muanyag palack", value: 10, collision: { type: "ellipse", rx: 17, ry: 6 } },
+  { id: "can", name: "Fem uditos doboz", value: 10, collision: { type: "ellipse", rx: 6, ry: 10 } },
+  { id: "net", name: "Halaszháló", value: 15, collision: { type: "ellipse", rx: 44, ry: 34 } },
+  { id: "phone", name: "Mobiltelefon", value: 30, collision: { type: "ellipse", rx: 8, ry: 11 } },
+  { id: "laptop", name: "Laptop", value: 35, collision: { type: "ellipse", rx: 22, ry: 16 } },
 ]);
 
 // One playable area is configured until the specification provides a level count and contents.
@@ -53,7 +119,14 @@ export const INITIAL_AREA = Object.freeze({
   ],
 });
 
-export const DEBUG = Object.freeze({ hitboxesKey: "F2", enabledByDefault: true });
+export const BUBBLES = Object.freeze({ count: 24, minRadius: 2, maxRadius: 7, minSpeed: 12, maxSpeed: 32, sway: 8 });
+
+// Debug mode (F2): hitbox outlines plus infinite oxygen/lives. On by default only in the dev server.
+export const DEBUG = Object.freeze({
+  toggleKey: "F2",
+  showHitboxesByDefault: import.meta.env.DEV,
+  godModeByDefault: import.meta.env.DEV,
+});
 
 export const DECORATION = Object.freeze({
   rockCount: 8,
@@ -61,9 +134,32 @@ export const DECORATION = Object.freeze({
   backDepth: -2,
   frontDepth: 8,
   horizontalPadding: 90,
+  boatClearanceX: 560,
   minimumSpacing: 150,
+  placementAttempts: 80,
   seabedOffsetY: 0,
   minScalePercent: 75,
   maxScalePercent: 150,
-  scaleMultiplier: 10,
+});
+
+// Underwater look: the play plane sits at z = 0; seabed and surface recede along -Z and fade into the water.
+export const ENVIRONMENT = Object.freeze({
+  cameraDistance: 1400,
+  backExtent: 3200,
+  seabedFrontExtent: 320,
+  skyDistance: 3300,
+  shallowWater: 0x1a87a6,
+  deepWater: 0x031b29,
+  surfaceColor: 0x7fdbe6,
+  skyTop: 0x8fd3ea,
+  skyHorizon: 0xd9f5f6,
+  sandNear: 0xa48a62,
+  sandFar: 0x6d6150,
+  // Fog distance beyond the play plane where far seabed/surface fully disappears (shallow → deep).
+  fogFarShallow: 2600,
+  fogFarDeep: 1100,
+  lightDimming: 0.6,
+  shadeMaxOpacity: 0.85,
+  waveAmplitude: 5,
+  seabedRoughness: 34,
 });

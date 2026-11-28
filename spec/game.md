@@ -29,7 +29,7 @@ A nehézség új játék indításakor választható, és a futam alatt a beáll
 
 ## Sérülés és életvesztés
 
-Ha a macska élete nullára csökken, a játékmenet megszakad, az aktuális zsákmány elvész, és megjelenik a hajó adásvételi menüje. A korábban megszerzett pénz és fejlesztések megmaradnak. A játék nem törli az addigi területtisztítási előrehaladást. Az összes élet elfogyása lezárja a futamot.
+Ha a macska élete nullára csökken, a futam véget ér: az aktuális, még el nem adott zsákmány elvész, és megjelenik a game over-képernyő, amely mutatja a terület tisztaságát és a megtartott coint. Innen új játék indítható vagy a főmenübe lehet lépni.
 
 ## Elfogadási feltételek
 
@@ -41,7 +41,7 @@ Ha a macska élete nullára csökken, a játékmenet megszakad, az aktuális zs�
 - A mélyebbre merülés nagyobb értékű zsákmányhoz és több veszélyhez vezet.
 - A terület szemétszámlálója a hajóra sikeresen visszahozott szemét után csökken.
 - A terület teljes megtisztítása megnyitja a következő területet.
-- Életvesztéskor az aktuális merülés zsákmánya elvész, de a korábban megszerzett pénz és fejlesztések megmaradnak.
+- Az összes élet elvesztésekor a futam véget ér, és a game over-képernyő jelenik meg; az el nem adott zsákmány elvész.
 
 ## Tengerfeneki dekoracio
 

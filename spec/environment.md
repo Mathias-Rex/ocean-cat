@@ -10,17 +10,19 @@ A szemét és az ellenségek a teljes területen helyezkednek el. A mélyebb zó
 
 A játék 2D: minden játékobjektum ugyanazon a síkon helyezkedik el és az X/Y koordináták mentén mozog. A 3D modellek mélysége csak látványbeli; a Z tengelyen nincs mozgás vagy ütközésvizsgálat. Az ütközésvizsgálat kizárólag a játéktéri síkban, egyszerű kör- és ellipszishitboxokkal történik. Minden hitbox az objektum Phaser-objektumához tartozik, és a modell látványától függetlenül állítható.
 
-Az `F2` billentyű kapcsolja a debug módot. Bekapcsolva a képernyőn a körök és ellipszisek körvonalai láthatók, kameragörgetés közben az objektumokkal együtt mozogva; a macska élete és oxigénje teljesen feltöltődik, majd egyik sem csökken. Alapállapotban a hitboxok rejtve vannak.
+Az `F2` billentyű kapcsolja a debug módot. Bekapcsolva a képernyőn a körök és ellipszisek körvonalai láthatók, kameragörgetés közben az objektumokkal együtt mozogva; a macska élete és oxigénje teljesen feltöltődik, majd egyik sem csökken. A debug mód fejlesztői szerveren (`npm run dev`) alapból bekapcsolt, a kiadott (GitHub Pages) buildben alapból kikapcsolt.
 
 ## Vizuális viselkedés
 
-- A hajó finoman lebeg a hullámzó vízfelszínen.
-- A vízfelület enyhén hullámzik; ez nem módosítja a macska irányítását.
-- Az óceánfenék a pálya alsó szélén látható.
+- A hajó finoman lebeg és ringatózik a hullámzó vízfelszínen.
+- A vízfelület enyhén hullámzik; ez nem módosítja a macska irányítását. A vízfelszín a játéksík mögött a képernyőre merőleges irányban a távolba nyúlik, alulról látszik, és minél messzebb van, annál inkább beleolvad a víz színébe.
+- Az óceánfenék a pálya alsó szélén látható, egyszerű dűnés felszínként a távolba nyúlik, és a távolabbi részei egyre kevésbé látszanak.
+- A vízfelszín fölött ég látszik.
+- Minél mélyebben jár a macska, annál sötétebb a víz, és annál rosszabb a látótávolság: a fény halványul, a távoli részek hamarabb eltűnnek, a képernyő szélei a macska körül besötétednek.
 - Buborékok emelkednek az aljzattól a felszín felé több parallax rétegben. A mozgás a `study/cat-anim` tanulmányban használt megoldáshoz igazodhat.
 - A mélységi zónák vizuális színnel vagy fénnyel jelezhetik, hogy a játékos mélyebbre jutott.
 
-A modellek egységes 20×-os világméret-szorzót kapnak, így egymáshoz képesti méretarányuk megmarad. A tengerfenéki dekorációk ezen felül spawnoláskor tízszeres méretszorzót, véletlenszerűen 75–150%-os skálát és 0–360 fok közötti elfordulást kapnak a függőleges tengelyük körül. A többi modell mérete nem változik. A dekorációk a képernyő síkjára merőleges tengely körül nem foroghatnak, és nem takarhatják el a macskát, a begyűjthető tárgyakat, az ellenségeket vagy az oxigénjelzőt.
+A modellek méretét a `study/all-assets` tanulmány méterben megadott célmérete határozza meg (például macska 1,1 m, cápa 2,6 m, hajó 4,16 m, szikla 1,21 m, korallzátony 2,2 m), egységes 120 játéktéri egység/méter szorzóval; így egymáshoz képesti méretarányuk megmarad. A tengerfenéki dekorációk ezen felül spawnoláskor véletlenszerűen 75–150%-os skálát és 0–360 fok közötti elfordulást kapnak a függőleges tengelyük körül. A többi modell mérete nem változik. A dekorációk a képernyő síkjára merőleges tengely körül nem foroghatnak, és nem takarhatják el a macskát, a begyűjthető tárgyakat, az ellenségeket vagy az oxigénjelzőt.
 
 ## Mélység és kockázat–jutalom
 
@@ -28,4 +30,4 @@ A felső zónában gyakoribbak az alacsony értékű tárgyak, míg az alsó zó
 
 ## Felfedezés visszajelzése
 
-A képernyő szélén megjelenő irányjelző vagy minimap mutassa a hajó és a terület szélét. A mélységjelző mutassa, hogy a játékos a felső vagy alsó zónában jár. A hajóra sikeresen visszavitt tárgyak végleg eltűnnek. Ha a merülés életvesztéssel zárul, az aktuális merülés tárgyai visszakerülnek a területre, így a játékos később újra megpróbálhatja begyűjteni őket.
+A képernyő szélén megjelenő irányjelző vagy minimap mutassa a hajó és a terület szélét. A mélységjelző mutassa, hogy a játékos a felső vagy alsó zónában jár. A hajóra sikeresen visszavitt tárgyak végleg eltűnnek.

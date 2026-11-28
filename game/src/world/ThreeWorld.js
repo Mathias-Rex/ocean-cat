@@ -1,95 +1,181 @@
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
-import { VIEW, WORLD } from "../config/tuning.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { ENVIRONMENT as ENV, MODEL_SPECS, PIXELS_PER_METER, VIEW, WORLD } from "../config/tuning.js";
+import OceanEnvironment from "./OceanEnvironment.js";
 
-const MODEL_TO_WORLD_SCALE = 20;
+const HEMISPHERE_INTENSITY = 2.1;
+const SUN_INTENSITY = 2.4;
 
+function measure(size, axis) {
+  return axis === "longest" ? Math.max(size.x, size.y, size.z) : size[axis];
+}
+
+/**
+ * Static models arrive as hundreds of small meshes (the ship alone has ~500). Merging them per material
+ * keeps the draw-call count low; animated or skinned models keep their node hierarchy.
+ */
+function mergeStaticModel(source) {
+  source.updateMatrixWorld(true);
+  const groups = new Map();
+  source.traverse((child) => {
+    if (!child.isMesh || Array.isArray(child.material)) return;
+    let geometry = child.geometry.clone().applyMatrix4(child.matrixWorld);
+    if (geometry.index) geometry = geometry.toNonIndexed();
+    const signature = Object.keys(geometry.attributes).sort().join(",");
+    const key = `${child.material.uuid}|${signature}`;
+    if (!groups.has(key)) groups.set(key, { material: child.material, geometries: [] });
+    groups.get(key).geometries.push(geometry);
+  });
+  const merged = new THREE.Group();
+  merged.name = `${source.name || "model"}-merged`;
+  for (const { material, geometries } of groups.values()) {
+    const geometry = mergeGeometries(geometries, false);
+    for (const part of geometries) part.dispose();
+    if (geometry) merged.add(new THREE.Mesh(geometry, material));
+  }
+  return merged;
+}
+
+function disposeMaterials(object) {
+  object.traverse((child) => {
+    if (child.userData.generatedGeometry) child.geometry?.dispose();
+    if (!child.material) return;
+    for (const material of Array.isArray(child.material) ? child.material : [child.material]) material.dispose();
+  });
+}
+
+/**
+ * Owns the single Three.js renderer, the camera and all visuals. Gameplay coordinates are game-plane
+ * pixels (y down); `toWorld` maps them to Three.js units (y up) on the z = 0 play plane.
+ *
+ * A narrow-angle perspective camera shows the play plane at exactly VIEW.height pixels tall, while
+ * scenery behind it (seabed, water surface) recedes with depth and fades into the water through fog.
+ */
 export default class ThreeWorld {
-  constructor(canvas, models) {
+  constructor(canvas, models, shadeElement = null) {
+    this.canvas = canvas;
     this.models = models;
-    this.scene3d = new THREE.Scene();
-    this.scene3d.background = new THREE.Color(0x063d59);
-    this.camera = new THREE.OrthographicCamera(-VIEW.width / 2, VIEW.width / 2, VIEW.height / 2, -VIEW.height / 2, 0.1, 3000);
-    this.camera.position.set(0, 0, 1200);
-    this.camera.lookAt(0, 0, 0);
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    this.renderer.setSize(canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight, false);
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.scene3d.add(new THREE.HemisphereLight(0xc9f6ff, 0x062b46, 2.1));
-    const light = new THREE.DirectionalLight(0xffffff, 2.4);
-    light.position.set(-300, 500, 700);
-    this.scene3d.add(light);
-    this.root = new THREE.Group();
-    this.scene3d.add(this.root);
+    this.shadeElement = shadeElement;
+    this.normalizations = new Map();
+    this.sources = new Map();
     this.entities = new Map();
     this.mixers = new Map();
+    this.elapsed = 0;
+
+    this.shallowColor = new THREE.Color(ENV.shallowWater);
+    this.deepColor = new THREE.Color(ENV.deepWater);
+    this.waterColor = this.shallowColor.clone();
+    this.scene3d = new THREE.Scene();
+    this.scene3d.background = this.waterColor;
+    this.scene3d.fog = new THREE.Fog(this.waterColor, ENV.cameraDistance, ENV.cameraDistance + ENV.fogFarShallow);
+
+    const fov = THREE.MathUtils.radToDeg(2 * Math.atan(VIEW.height / 2 / ENV.cameraDistance));
+    this.camera = new THREE.PerspectiveCamera(fov, VIEW.width / VIEW.height, 10, ENV.cameraDistance + ENV.skyDistance + 1000);
+    this.camera.position.set(0, 0, ENV.cameraDistance);
+
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    this.hemisphere = new THREE.HemisphereLight(0xc9f6ff, 0x062b46, HEMISPHERE_INTENSITY);
+    this.sun = new THREE.DirectionalLight(0xffffff, SUN_INTENSITY);
+    this.sun.position.set(-300, 500, 700);
+    this.scene3d.add(this.hemisphere, this.sun);
+
+    this.root = new THREE.Group();
+    this.scene3d.add(this.root);
+    this.environment = new OceanEnvironment(this.scene3d, (x, y, z) => this.toWorld(x, y, z));
+
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas.parentElement);
-    this.canvas = canvas;
     this.resize();
-    this.addEnvironment();
   }
 
-  toWorld(x, y, z = 0) { return { x: x - WORLD.columns * VIEW.width / 2, y: WORLD.rows * VIEW.height / 2 - y, z }; }
+  toWorld(x, y, z = 0) {
+    return { x: x - WORLD.width / 2, y: WORLD.height / 2 - y, z };
+  }
+
+  get visibleWidth() {
+    return VIEW.height * this.camera.aspect;
+  }
 
   resize() {
     if (!this.canvas) return;
     const width = this.canvas.clientWidth || innerWidth;
     const height = this.canvas.clientHeight || innerHeight;
-    const aspect = width / height;
-    const viewAspect = VIEW.width / VIEW.height;
-    const halfH = VIEW.height / 2;
-    const halfW = halfH * Math.max(viewAspect, aspect);
-    this.camera.left = -halfW; this.camera.right = halfW;
-    this.camera.top = halfH; this.camera.bottom = -halfH;
+    if (!width || !height) return;
+    this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
   }
 
-  addEnvironment() {
-    this.environmentRoot = new THREE.Group();
-    this.root.add(this.environmentRoot);
-    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.columns * VIEW.width, WORLD.rows * VIEW.height), new THREE.MeshBasicMaterial({ color: 0x08739a }));
-    ocean.userData.generatedGeometry = true;
-    const p = this.toWorld(WORLD.columns * VIEW.width / 2, WORLD.rows * VIEW.height / 2, -15);
-    ocean.position.set(p.x, p.y, p.z); this.environmentRoot.add(ocean);
-    const surfaceY = WORLD.rows * VIEW.height / 2 - WORLD.surfaceY;
-    const surface = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.columns * VIEW.width, 20), new THREE.MeshBasicMaterial({ color: 0x73e1d7 }));
-    surface.userData.generatedGeometry = true; surface.position.set(0, surfaceY, -5); this.environmentRoot.add(surface);
-    const seabed = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.columns * VIEW.width, 90), new THREE.MeshBasicMaterial({ color: 0x927b58 }));
-    seabed.userData.generatedGeometry = true; seabed.position.set(0, WORLD.rows * VIEW.height / 2 - WORLD.seabedY - 45, -4); this.environmentRoot.add(seabed);
-    const bands = new THREE.Group();
-    for (let i = 1; i < 10; i += 1) {
-      const y = WORLD.rows * VIEW.height / 2 - i * 125;
-      const line = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.columns * VIEW.width, 2), new THREE.MeshBasicMaterial({ color: 0x49b9c7, transparent: true, opacity: 0.08 }));
-      line.userData.generatedGeometry = true;
-      line.position.set(0, y, -3); bands.add(line);
-    }
-    this.environmentRoot.add(bands);
+  // Scale and centre are measured once per model so every copy shares the all-assets study size.
+  normalization(key, oriented) {
+    if (this.normalizations.has(key)) return this.normalizations.get(key);
+    const spec = MODEL_SPECS[key];
+    oriented.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(oriented);
+    const size = bounds.getSize(new THREE.Vector3());
+    const measured = measure(size, spec.axis ?? "longest");
+    const scale = measured > 0 ? (spec.meters * PIXELS_PER_METER) / measured : 1;
+    const center = bounds.getCenter(new THREE.Vector3());
+    const anchorY = spec.anchor === "bottom" ? bounds.min.y : center.y;
+    const result = { scale, offset: new THREE.Vector3(-center.x, -anchorY, -center.z).multiplyScalar(scale) };
+    this.normalizations.set(key, result);
+    return result;
   }
 
-  attachEnvironment(entity) {
-    entity.visual = this.environmentRoot;
-    this.entities.set(entity.id, this.environmentRoot);
+  /**
+   * Returns a pivot group for a loaded model, or null when the model failed to load. Inside the pivot the
+   * model is scaled to its MODEL_SPECS size, centred (or bottom-anchored) and turned to face +X with +Y up.
+   */
+  modelSource(key, spec) {
+    if (this.sources.has(key)) return this.sources.get(key);
+    const scene = this.models[key]?.scene ?? null;
+    const source = scene && !spec.skinned && !spec.animation ? mergeStaticModel(scene) : scene;
+    this.sources.set(key, source);
+    return source;
   }
 
-  makeModel(key, { scale = 1, skinned = false } = {}) {
-    const source = this.models[key]?.scene;
+  makeModel(key, { scale = 1 } = {}) {
+    const spec = MODEL_SPECS[key];
+    const source = spec ? this.modelSource(key, spec) : null;
     if (!source) return null;
-    const object = skinned ? cloneSkinned(source) : source.clone(true);
-    object.scale.multiplyScalar(MODEL_TO_WORLD_SCALE * scale);
-    object.traverse((child) => { if (child.isMesh) { child.castShadow = false; child.receiveShadow = false; child.material = Array.isArray(child.material) ? child.material.map((material) => material.clone()) : child.material.clone(); } });
-    return object;
+    const model = spec.skinned ? cloneSkinned(source) : source.clone(true);
+    model.traverse((child) => {
+      if (!child.isMesh) return;
+      child.castShadow = false;
+      child.receiveShadow = false;
+      child.material = Array.isArray(child.material) ? child.material.map((material) => material.clone()) : child.material.clone();
+    });
+    const oriented = new THREE.Group();
+    oriented.add(model);
+    if (spec.forward === "z") oriented.rotation.y = Math.PI / 2;
+    if (spec.rotationX) oriented.rotation.x = spec.rotationX;
+    const { scale: baseScale, offset } = this.normalization(key, oriented);
+    oriented.scale.setScalar(baseScale * scale);
+    oriented.position.copy(offset).multiplyScalar(scale);
+    const pivot = new THREE.Group();
+    pivot.name = `${key}-pivot`;
+    pivot.add(oriented);
+    pivot.userData.model = model;
+    pivot.userData.modelKey = key;
+    return pivot;
   }
 
-  attachEntity(entity, object, animation = null) {
+  attachEntity(entity, object) {
     if (!object) return;
-    this.entities.set(entity.id, object); entity.visual = object; this.root.add(object);
-    const pos = this.toWorld(entity.x, entity.y, entity.renderZ ?? 0); object.position.set(pos.x, pos.y, pos.z);
-    if (animation && this.models[animation]?.animations?.length) {
-      const mixer = new THREE.AnimationMixer(object);
-      mixer.clipAction(this.models[animation].animations[0]).play();
+    this.entities.set(entity.id, object);
+    entity.visual = object;
+    this.root.add(object);
+    const pos = this.toWorld(entity.x, entity.y, entity.renderZ ?? 0);
+    object.position.set(pos.x, pos.y, pos.z);
+    const key = object.userData.modelKey;
+    const clip = key && MODEL_SPECS[key]?.animation ? this.models[key]?.animations?.[0] : null;
+    if (clip) {
+      const mixer = new THREE.AnimationMixer(object.userData.model);
+      mixer.clipAction(clip).play();
       this.mixers.set(entity.id, mixer);
     }
   }
@@ -100,28 +186,66 @@ export default class ThreeWorld {
     this.attachEntity(entity, mesh);
   }
 
+  attachModelOrBox(entity, key, fallbackSize, fallbackColor, options) {
+    const model = this.makeModel(key, options);
+    if (model) this.attachEntity(entity, model);
+    else this.attachBox(entity, fallbackSize, fallbackColor);
+  }
+
   detachEntity(entity) {
     const object = this.entities.get(entity.id);
     if (!object) return;
-    this.root.remove(object); this.entities.delete(entity.id);
-    const mixer = this.mixers.get(entity.id); mixer?.stopAllAction(); this.mixers.delete(entity.id);
-    object.traverse((child) => { if (child.userData.generatedGeometry) child.geometry?.dispose(); if (child.material) for (const m of (Array.isArray(child.material) ? child.material : [child.material])) m.dispose(); });
+    object.removeFromParent();
+    this.entities.delete(entity.id);
+    this.mixers.get(entity.id)?.stopAllAction();
+    this.mixers.delete(entity.id);
+    disposeMaterials(object);
   }
 
-  update(deltaSeconds, cameraX, cameraY) {
-    this.camera.position.x = cameraX - WORLD.columns * VIEW.width / 2;
-    this.camera.position.y = WORLD.rows * VIEW.height / 2 - cameraY;
+  /** Water darkens and visibility drops with the diver's depth (0 = surface, 1 = seabed). */
+  applyDepth(depth, focusX, focusY) {
+    this.waterColor.copy(this.shallowColor).lerp(this.deepColor, depth);
+    this.scene3d.fog.color.copy(this.waterColor);
+    this.scene3d.fog.far = this.scene3d.fog.near + THREE.MathUtils.lerp(ENV.fogFarShallow, ENV.fogFarDeep, depth);
+    const light = 1 - ENV.lightDimming * depth;
+    this.hemisphere.intensity = HEMISPHERE_INTENSITY * light;
+    this.sun.intensity = SUN_INTENSITY * light;
+    if (!this.shadeElement) return;
+    const style = this.shadeElement.style;
+    style.opacity = String(depth * ENV.shadeMaxOpacity);
+    style.setProperty("--focus-x", `${50 + ((focusX - this.camera.userData.gameX) / this.visibleWidth) * 100}%`);
+    style.setProperty("--focus-y", `${50 + ((focusY - this.camera.userData.gameY) / VIEW.height) * 100}%`);
+    style.setProperty("--clear-radius", `${THREE.MathUtils.lerp(70, 26, depth)}%`);
+  }
+
+  update(deltaSeconds, { cameraX, cameraY, focusX = cameraX, focusY = cameraY, depth = 0 }) {
+    this.elapsed += deltaSeconds;
+    const cameraWorld = this.toWorld(cameraX, cameraY);
+    this.camera.position.x = cameraWorld.x;
+    this.camera.position.y = cameraWorld.y;
+    this.camera.userData.gameX = cameraX;
+    this.camera.userData.gameY = cameraY;
+    this.applyDepth(depth, focusX, focusY);
+    this.environment.update(this.elapsed, this.camera);
     this.mixers.forEach((mixer) => mixer.update(deltaSeconds));
     this.renderer.render(this.scene3d, this.camera);
   }
 
   destroy() {
     this.resizeObserver?.disconnect();
-    for (const object of this.entities.values()) this.root.remove(object);
-    this.environmentRoot.traverse((child) => {
-      if (child.userData.generatedGeometry) child.geometry?.dispose();
-      if (child.material) for (const material of (Array.isArray(child.material) ? child.material : [child.material])) material.dispose();
-    });
-    this.entities.clear(); this.mixers.clear(); this.renderer.dispose();
+    for (const object of this.entities.values()) {
+      object.removeFromParent();
+      disposeMaterials(object);
+    }
+    this.environment.destroy();
+    // Merged sources own their geometry; original glTF scenes are shared across runs and stay intact.
+    for (const [key, source] of this.sources) {
+      if (source && source !== this.models[key]?.scene) source.traverse((child) => child.geometry?.dispose());
+    }
+    this.sources.clear();
+    this.entities.clear();
+    this.mixers.clear();
+    if (this.shadeElement) this.shadeElement.style.opacity = "0";
+    this.renderer.dispose();
   }
 }

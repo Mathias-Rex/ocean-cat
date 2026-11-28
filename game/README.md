@@ -8,8 +8,15 @@ Use [`../study/`](../study/) for prototypes and technical investigations. Reuse 
 
 The first production slice implements one continuous 3-by-2-screen ocean area. The swimmer cat, boat, trash, sharks, sea urchins, spear shots, bubbles, and environment are represented by Phaser GameObjects; Three.js renders their models and the shared world. The area has six collectible objects and ends after the player sells all collected trash at the boat. This content is a compact starting area because the specification does not yet define multiple area layouts or per-area trash counts.
 
-Start from the main menu. Use arrows or WASD to swim, hold E for two seconds beside an item, and press Space to fire after buying the spear. The boat opens the shop and pauses the world while oxygen refills. Press F2 to display circle and ellipse collision outlines. The bought harpoon and fired spear use their GLB assets; the test diver-cat model is not loaded.
+Start from the main menu. Use arrows or WASD to swim, hold E for two seconds beside an item, and press Space to fire after buying the spear. The boat opens the shop and pauses the world while oxygen refills. F2 toggles debug mode (collision outlines plus infinite oxygen and lives); it starts enabled under `npm run dev` and disabled in the built game. The bought harpoon and fired spear use their GLB assets; the test diver-cat model is not loaded.
 
 The project uses Phaser 3.90, Three.js 0.179, and Vite 6.4. Run `npm install` and `npm run dev` from this directory with Node.js installed. The build command is `npm run build`; Vite accepts the Pages base path passed by the deployment workflow.
 
 Each new run randomly scatters seabed rock and coral reef models across the full ocean floor. The decorations use front/back Three.js depth layers while remaining outside gameplay collision.
+
+## Rendering and scale
+
+- Every model is sized from the meter values of `study/all-assets` (`MODEL_SPECS` in `src/config/tuning.js`) at `PIXELS_PER_METER` (120). Static models are merged per material at first use to keep draw calls low.
+- A narrow perspective camera shows the z = 0 play plane at exactly 720 px tall; the procedural seabed and water surface (`src/world/OceanEnvironment.js`) recede along -Z and fade into the water colour, which darkens with the diver's depth.
+- Swimmers (cat, shark, harpoon, spear) use `SwimOrientation`: they turn toward their heading around the screen normal and roll around their long axis so the belly stays down.
+- `src/assets.js` loads the rigged cat from `assets/cat-swim-rigged.glb`, a copy of `study/cat-anim/cat-swim-rigged.glb`; re-copy it after rebuilding the rig.

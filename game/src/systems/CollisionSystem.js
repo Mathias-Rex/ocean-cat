@@ -1,111 +1,94 @@
 import * as THREE from "three";
-import { DEBUG } from "../config/tuning.js";
+
+const OUTLINE_SEGMENTS = 48;
+const OUTLINE_Z = 4;
 
 function extents(hitbox) {
-  if (!hitbox) return null;
   if (hitbox.type === "circle") return { rx: hitbox.radius, ry: hitbox.radius };
   return { rx: hitbox.rx, ry: hitbox.ry };
 }
 
+function hitboxCenter(entity) {
+  return { x: entity.x + (entity.hitbox.offsetX ?? 0), y: entity.y + (entity.hitbox.offsetY ?? 0) };
+}
+
 export function hitboxesOverlap(a, b) {
   if (!a?.hitbox || !b?.hitbox) return false;
-  const ah = a.hitbox;
-  const bh = b.hitbox;
-  const acx = a.x + (ah.offsetX ?? 0);
-  const acy = a.y + (ah.offsetY ?? 0);
-  const bcx = b.x + (bh.offsetX ?? 0);
-  const bcy = b.y + (bh.offsetY ?? 0);
-  const dx = acx - bcx;
-  const dy = acy - bcy;
+  const ac = hitboxCenter(a);
+  const bc = hitboxCenter(b);
+  const dx = ac.x - bc.x;
+  const dy = ac.y - bc.y;
 
-  if (ah.type === "circle" && bh.type === "circle") {
-    const radius = ah.radius + bh.radius;
+  if (a.hitbox.type === "circle" && b.hitbox.type === "circle") {
+    const radius = a.hitbox.radius + b.hitbox.radius;
     return dx * dx + dy * dy <= radius * radius;
   }
 
   // Axis-aligned ellipse overlap using the summed radii as a small, stable 2D proxy.
-  const ae = extents(ah);
-  const be = extents(bh);
+  const ae = extents(a.hitbox);
+  const be = extents(b.hitbox);
   const rx = ae.rx + be.rx;
   const ry = ae.ry + be.ry;
   return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1;
 }
 
-function makeOutline(entity, worldView) {
-  const hitbox = entity.hitbox;
-  const count = 48;
+// Outline geometry is built around the origin and moved with `position`, so its bounding sphere stays
+// valid and the outline is never frustum-culled away from its entity.
+function makeOutline(hitbox, color) {
+  const { rx, ry } = extents(hitbox);
   const points = [];
-  const rx = hitbox.type === "circle" ? hitbox.radius : hitbox.rx;
-  const ry = hitbox.type === "circle" ? hitbox.radius : hitbox.ry;
-  for (let i = 0; i < count; i += 1) {
-    const angle = (i / count) * Math.PI * 2;
-    const px = entity.x + (hitbox.offsetX ?? 0) + Math.cos(angle) * rx;
-    const py = entity.y + (hitbox.offsetY ?? 0) + Math.sin(angle) * ry;
-    const mapped = worldView.toWorld(px, py, 4);
-    points.push(new THREE.Vector3(mapped.x, mapped.y, mapped.z));
+  for (let i = 0; i < OUTLINE_SEGMENTS; i += 1) {
+    const angle = (i / OUTLINE_SEGMENTS) * Math.PI * 2;
+    // Game-plane Y points down, Three.js Y points up.
+    points.push(new THREE.Vector3(Math.cos(angle) * rx, -Math.sin(angle) * ry, 0));
   }
-  const geometry = new THREE.BufferGeometry().setFromPoints(points);
-  const material = new THREE.LineBasicMaterial({
-    color: entity.debugColor ?? 0x5af1c0,
-    transparent: true,
-    opacity: 0.95,
-    depthTest: false,
-  });
-  const line = new THREE.LineLoop(geometry, material);
+  const material = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95, depthTest: false, fog: false });
+  const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), material);
   line.renderOrder = 10000;
+  line.userData.hitboxKey = `${hitbox.type}:${rx}:${ry}`;
   return line;
 }
 
 export default class CollisionSystem {
-  constructor(scene) {
-    this.scene = scene;
-    this.dirty = true;
-    this.debugEnabled = DEBUG.enabledByDefault;
+  constructor(worldView, registry, { showHitboxes = false } = {}) {
+    this.worldView = worldView;
+    this.registry = registry;
+    this.showHitboxes = showHitboxes;
     this.collidingPairs = new Set();
   }
 
-  invalidate() {
-    this.dirty = true;
-  }
-
-  setDebug(enabled) {
-    this.debugEnabled = enabled;
-    for (const entity of this.scene.worldObjects.getActive()) {
-      if (!entity.hitbox) continue;
-      if (enabled && !entity.debugShape) {
-        entity.debugShape = makeOutline(entity, this.scene.worldView);
-        this.scene.worldView.scene3d.add(entity.debugShape);
-      } else if (!enabled && entity.debugShape) {
-        this.scene.worldView.scene3d.remove(entity.debugShape);
-        entity.debugShape.geometry.dispose();
-        entity.debugShape.material.dispose();
-        entity.debugShape = null;
-      }
-    }
-  }
-
-  attachDebug(entity) {
-    if (!this.debugEnabled || !entity.hitbox || entity.debugShape) return;
-    entity.debugShape = makeOutline(entity, this.scene.worldView);
-    this.scene.worldView.scene3d.add(entity.debugShape);
+  setShowHitboxes(enabled) {
+    this.showHitboxes = enabled;
+    if (!enabled) for (const entity of this.registry.getActive()) this.detachDebug(entity);
+    else for (const entity of this.registry.getActive()) this.syncDebug(entity);
   }
 
   syncDebug(entity) {
-    if (!entity.debugShape || !entity.hitbox) return;
-    const hitbox = entity.hitbox;
-    const rx = hitbox.type === "circle" ? hitbox.radius : hitbox.rx;
-    const ry = hitbox.type === "circle" ? hitbox.radius : hitbox.ry;
-    const points = [];
-    for (let i = 0; i < 48; i += 1) {
-      const angle = (i / 48) * Math.PI * 2;
-      const mapped = this.scene.worldView.toWorld(entity.x + (hitbox.offsetX ?? 0) + Math.cos(angle) * rx, entity.y + (hitbox.offsetY ?? 0) + Math.sin(angle) * ry, 4);
-      points.push(mapped.x, mapped.y, mapped.z);
+    if (!this.showHitboxes || !entity.hitbox || !entity.active) {
+      this.detachDebug(entity);
+      return;
     }
-    entity.debugShape.geometry.setFromPoints(Array.from({ length: 48 }, (_, i) => new THREE.Vector3(points[i * 3], points[i * 3 + 1], points[i * 3 + 2])));
+    const { rx, ry } = extents(entity.hitbox);
+    if (entity.debugShape?.userData.hitboxKey !== `${entity.hitbox.type}:${rx}:${ry}`) {
+      this.detachDebug(entity);
+      entity.debugShape = makeOutline(entity.hitbox, entity.debugColor ?? 0x5af1c0);
+      this.worldView.scene3d.add(entity.debugShape);
+    }
+    const center = hitboxCenter(entity);
+    const mapped = this.worldView.toWorld(center.x, center.y, OUTLINE_Z);
+    entity.debugShape.position.set(mapped.x, mapped.y, mapped.z);
+  }
+
+  detachDebug(entity) {
+    if (!entity.debugShape) return;
+    entity.debugShape.removeFromParent();
+    entity.debugShape.geometry.dispose();
+    entity.debugShape.material.dispose();
+    entity.debugShape = null;
   }
 
   update() {
-    const entities = this.scene.worldObjects.getActive().filter((entity) => entity.collisionEnabled && entity.hitbox);
+    const entities = this.registry.getActive().filter((entity) => entity.collisionEnabled && entity.hitbox);
     const nextPairs = new Set();
 
     for (let i = 0; i < entities.length; i += 1) {
@@ -118,6 +101,7 @@ export default class CollisionSystem {
         if (!hitboxesOverlap(a, b)) continue;
         const key = a.id < b.id ? `${a.id}:${b.id}` : `${b.id}:${a.id}`;
         nextPairs.add(key);
+        // Collisions fire once on contact; staying in contact does not repeat the event.
         if (!this.collidingPairs.has(key)) {
           a.onCollision?.(b);
           b.onCollision?.(a);

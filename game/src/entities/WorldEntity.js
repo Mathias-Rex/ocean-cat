@@ -2,8 +2,13 @@ import Phaser from "phaser";
 
 let nextEntityId = 1;
 
+/**
+ * Base class for every gameplay object. Simulation happens on the Phaser object in the 2D play plane;
+ * the Three.js `visual` only mirrors it. World and collision services are captured at construction so
+ * cleanup still works after Phaser has detached the object from its scene.
+ */
 export default class WorldEntity extends Phaser.GameObjects.GameObject {
-  constructor(scene, type, x, y, { hitbox = null, visual = null, group = "world", renderZ = 0, collisionEnabled = true } = {}) {
+  constructor(scene, type, x, y, { hitbox = null, group = "world", renderZ = 0, collisionEnabled = true } = {}) {
     super(scene, type);
     this.id = nextEntityId++;
     this.x = x;
@@ -13,32 +18,35 @@ export default class WorldEntity extends Phaser.GameObjects.GameObject {
     this.active = true;
     this.hitbox = hitbox;
     this.collisionEnabled = collisionEnabled;
-    this.visual = visual;
+    this.visual = null;
+    this.orientation = null;
     this.renderZ = renderZ;
     this.collisionGroup = group;
     this.collisionMask = new Set();
-    this.registry = scene.worldObjects;
     this.destroyed = false;
+    this.world = scene.worldView;
+    this.collision = scene.collisionSystem;
+    this.registry = scene.worldObjects;
     this.registry?.register(this);
     scene.add.existing(this);
-    scene.collisionSystem?.attachDebug(this);
   }
 
-  update(_deltaSeconds) {}
+  update(_deltaSeconds, _deltaMs) {}
 
   syncVisual() {
-    if (!this.visual) return;
-    const { x, y, z } = this.scene.worldView.toWorld(this.x, this.y, this.renderZ);
-    this.visual.position.set(x, y, z);
-    this.visual.rotation.z = -this.rotation;
-    if (this.facing) this.visual.scale.x = Math.abs(this.visual.scale.x) * this.facing;
-    this.visual.visible = this.visible && this.active;
-    if (this.debugShape) this.scene.collisionSystem?.syncDebug(this);
+    if (this.destroyed) return;
+    if (this.visual) {
+      const { x, y, z } = this.world.toWorld(this.x, this.y, this.renderZ);
+      this.visual.position.set(x, y, z);
+      if (this.orientation) this.orientation.apply(this.visual);
+      else this.visual.rotation.z = -this.rotation;
+      this.visual.visible = this.visible && this.active;
+    }
+    this.collision?.syncDebug(this);
   }
 
   setHitbox(hitbox) {
     this.hitbox = hitbox;
-    this.scene.collisionSystem?.invalidate();
     return this;
   }
 
@@ -47,11 +55,9 @@ export default class WorldEntity extends Phaser.GameObjects.GameObject {
     this.destroyed = true;
     this.active = false;
     this.registry?.unregister(this);
-    if (this.debugShape) {
-      this.scene.worldView?.scene3d.remove(this.debugShape);
-      this.debugShape.geometry.dispose(); this.debugShape.material.dispose(); this.debugShape = null;
-    }
-    this.scene?.worldView?.detachEntity(this);
+    this.collision?.detachDebug(this);
+    this.world?.detachEntity(this);
+    this.visual = null;
     super.destroy(fromScene);
   }
 }
