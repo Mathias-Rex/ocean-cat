@@ -9,6 +9,8 @@ Outputs, for each prop, an editable .blend and a static .glb in assets/:
     trash-laptop   longest side 0.33 x cat  (-> 0.363 m)
     trash-net      longest side 0.66 x cat  (-> 0.726 m)
     trash-can      longest side 0.15 x cat  (-> 0.165 m), dented "Meow Cola" can
+    trash-bag      longest side 0.15 x cat  (-> 0.165 m), crumpled plastic bag
+    trash-phone    longest side 0.15 x cat  (-> 0.165 m), cracked mobile phone
 
 The cat's game-scale length (1.1 m) comes from study/all-assets/src/assets.js.
 Every prop is normalised so its longest bounding-box side matches the target
@@ -32,6 +34,8 @@ TARGETS = {
     "trash-laptop": 0.33 * CAT_LENGTH,
     "trash-net": 0.66 * CAT_LENGTH,
     "trash-can": 0.15 * CAT_LENGTH,
+    "trash-bag": 0.15 * CAT_LENGTH,
+    "trash-phone": 0.15 * CAT_LENGTH,
 }
 
 
@@ -596,7 +600,225 @@ def build_can():
     finish(col, "trash-can")
 
 
+# --------------------------------------------------------------------------- #
+# Plastic bag (drifting, crumpled)
+# --------------------------------------------------------------------------- #
+def build_bag():
+    reset_scene()
+    col = new_collection("Trash Bag - export")
+    film = make_material("Bag Film", (0.92, 0.94, 0.96), roughness=0.35, alpha=0.75)
+    film.use_backface_culling = False
+    print_mat = make_material("Bag Print", (0.85, 0.12, 0.12), roughness=0.4)
+    rng = random.Random(17)
+
+    W, D, H = 0.065, 0.022, 0.15
+    U, V = 36, 22
+    ear_cut = 0.72 * H
+    verts = {}
+    bm = bmesh.new()
+    for j in range(V + 1):
+        z = H * j / V
+        for i in range(U):
+            a = 2 * math.pi * i / U
+            side = math.cos(a)
+            if z > ear_cut and abs(side) < 0.6:
+                continue  # the opening between the two handle ears
+            billow = 1 + 0.18 * math.sin(math.pi * z / H)
+            x = W * side * billow
+            y = D * math.sin(a) * billow
+            if j == 0:
+                y *= 0.05  # bottom seam
+            if z > ear_cut:
+                t = (z - ear_cut) / (H - ear_cut)
+                y *= 1 - 0.85 * t  # ears pinch into handle straps
+                x = math.copysign(W * (0.95 - 0.35 * t), side) + x * 0.15 * (1 - t)
+            co = Vector((x, y, z))
+            # Crinkles.
+            n = Vector((math.cos(a), math.sin(a), 0))
+            co += n * 0.006 * noise_val(co * 90 + Vector((1.3, 0, 0)))
+            co.z += 0.004 * noise_val(co * 70 + Vector((0, 4.1, 0)))
+            verts[(i, j)] = bm.verts.new(co)
+    for j in range(V):
+        for i in range(U):
+            n = (i + 1) % U
+            quad = [(i, j), (n, j), (n, j + 1), (i, j + 1)]
+            if all(k in verts for k in quad):
+                bm.faces.new([verts[k] for k in quad])
+    mesh_object(col, "Bag Film", bm, [film])
+
+    # Handle strap: sagging loop from one ear tip to the other.
+    bm = bmesh.new()
+    pts = []
+    for k in range(13):
+        t = k / 12
+        x = -W * 0.6 + 1.2 * W * t
+        z = H + 0.022 * math.sin(math.pi * t) - 0.004
+        y = 0.008 * math.sin(2 * math.pi * t)
+        pts.append(Vector((x, y, z)))
+    seg = 6
+    rings = []
+    for p in pts:
+        rings.append([bm.verts.new(p + Vector((0, math.cos(2 * math.pi * s / seg) * 0.006,
+                                                 math.sin(2 * math.pi * s / seg) * 0.0015)))
+                      for s in range(seg)])
+    for r in range(len(rings) - 1):
+        for s in range(seg):
+            n = (s + 1) % seg
+            bm.faces.new((rings[r][s], rings[r][n], rings[r + 1][n], rings[r + 1][s]))
+    mesh_object(col, "Bag Strap", bm, [film])
+
+    # Faded printed smiley on the front.
+    bm = bmesh.new()
+    def on_front(x, z):
+        billow = 1 + 0.18 * math.sin(math.pi * z / H)
+        frac = max(min(x / (W * billow), 0.999), -0.999)
+        y = D * billow * math.sqrt(1 - frac * frac)
+        a = math.atan2(y / D, frac)
+        base = Vector((x, y, z))
+        crinkle = 0.006 * noise_val(base * 90 + Vector((1.3, 0, 0)))
+        return base + Vector((math.cos(a), math.sin(a), 0)) * crinkle + Vector((0, 0.0012, 0))
+    ring = [on_front(0.022 * math.cos(2 * math.pi * k / 24), 0.075 + 0.022 * math.sin(2 * math.pi * k / 24))
+            for k in range(24)]
+    inner = [on_front(0.017 * math.cos(2 * math.pi * k / 24), 0.075 + 0.017 * math.sin(2 * math.pi * k / 24))
+             for k in range(24)]
+    rv = [bm.verts.new(p) for p in ring]
+    iv = [bm.verts.new(p) for p in inner]
+    for k in range(24):
+        n = (k + 1) % 24
+        bm.faces.new((rv[k], rv[n], iv[n], iv[k]))
+    for ex in (-0.007, 0.007):
+        eye = [bm.verts.new(on_front(ex + 0.0025 * math.cos(2 * math.pi * k / 8),
+                                     0.082 + 0.0035 * math.sin(2 * math.pi * k / 8))) for k in range(8)]
+        bm.faces.new(eye)
+    smile = []
+    for k in range(9):
+        a = math.pi * (1.15 + 0.7 * k / 8)
+        smile.append((on_front(0.011 * math.cos(a), 0.072 + 0.011 * math.sin(a)),
+                      on_front(0.0085 * math.cos(a), 0.072 + 0.0085 * math.sin(a))))
+    prev = None
+    for o, i_ in smile:
+        pair = (bm.verts.new(o), bm.verts.new(i_))
+        if prev:
+            bm.faces.new((prev[0], pair[0], pair[1], prev[1]))
+        prev = pair
+    mesh_object(col, "Bag Print", bm, [print_mat])
+
+    # Drifting pose: tilted and slightly twisted.
+    for obj in col.objects:
+        obj.rotation_euler = (math.radians(12), math.radians(-25), math.radians(15))
+    finish(col, "trash-bag")
+
+
+def noise_val(co):
+    from mathutils import noise
+    return noise.noise(co)
+
+
+# --------------------------------------------------------------------------- #
+# Mobile phone (cracked, sunk)
+# --------------------------------------------------------------------------- #
+def build_phone():
+    reset_scene()
+    col = new_collection("Trash Phone - export")
+    case = make_material("Phone Case", (0.05, 0.55, 0.60), roughness=0.45)
+    frame = make_material("Phone Frame", (0.55, 0.57, 0.60), roughness=0.25, metallic=1.0)
+    glass = make_material("Phone Screen", (0.02, 0.03, 0.05), roughness=0.08)
+    crack = make_material("Phone Crack", (0.75, 0.85, 0.92), roughness=0.2)
+    lens = make_material("Phone Lens", (0.01, 0.01, 0.02), roughness=0.05)
+    algae = make_material("Phone Algae", (0.22, 0.45, 0.18), roughness=0.95)
+    barnacle = make_material("Phone Barnacle", (0.82, 0.78, 0.68), roughness=0.85)
+    rng = random.Random(29)
+
+    PW, PL, PT = 0.075, 0.155, 0.009
+    bm = bmesh.new()
+    box(bm, (PW, PL, PT), (0, 0, 0))
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.007, segments=4, affect="EDGES")
+    mesh_object(col, "Phone Body", bm, [case])
+    bm = bmesh.new()
+    box(bm, (PW + 0.001, PL + 0.001, 0.003), (0, 0, PT / 2 - 0.0015))
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.0012, segments=2, affect="EDGES")
+    for v in bm.verts:  # round the corners to follow the body
+        cx, cy = PW / 2 - 0.007, PL / 2 - 0.007
+        dx, dy = abs(v.co.x) - cx, abs(v.co.y) - cy
+        if dx > 0 and dy > 0:
+            r = math.hypot(dx, dy)
+            limit = 0.0075
+            if r > limit:
+                v.co.x = math.copysign(cx + dx * limit / r, v.co.x)
+                v.co.y = math.copysign(cy + dy * limit / r, v.co.y)
+    mesh_object(col, "Phone Frame", bm, [frame], smooth=False)
+    bm = bmesh.new()
+    box(bm, (PW - 0.007, PL - 0.008, 0.0006), (0, 0, PT / 2 + 0.0003))
+    mesh_object(col, "Phone Screen", bm, [glass], smooth=False)
+
+    # Spider-web crack from an impact near one corner.
+    bm = bmesh.new()
+    impact = Vector((0.012, 0.035, PT / 2 + 0.0008))
+    for k in range(10):
+        a = 2 * math.pi * k / 10 + rng.uniform(-0.2, 0.2)
+        p = impact.copy()
+        for _ in range(4):
+            a += rng.uniform(-0.35, 0.35)
+            q = p + Vector((math.cos(a), math.sin(a), 0)) * rng.uniform(0.008, 0.02)
+            q.x = max(min(q.x, PW / 2 - 0.005), -PW / 2 + 0.005)
+            q.y = max(min(q.y, PL / 2 - 0.005), -PL / 2 + 0.005)
+            side = Vector((-(q - p).y, (q - p).x, 0)).normalized() * 0.0005
+            bm.faces.new([bm.verts.new(v) for v in (p - side, q - side * 0.5, q + side * 0.5, p + side)])
+            p = q
+    for radius in (0.006, 0.012):  # concentric rings around the impact
+        pts = [impact + Vector((math.cos(2 * math.pi * k / 14), math.sin(2 * math.pi * k / 14), 0))
+               * radius * rng.uniform(0.85, 1.15) for k in range(14)]
+        for k in range(14):
+            p, q = pts[k], pts[(k + 1) % 14]
+            side = Vector((-(q - p).y, (q - p).x, 0)).normalized() * 0.0004
+            bm.faces.new([bm.verts.new(v) for v in (p - side, q - side, q + side, p + side)])
+    mesh_object(col, "Screen Cracks", bm, [crack], smooth=False)
+
+    # Front speaker slot and selfie camera.
+    bm = bmesh.new()
+    box(bm, (0.014, 0.0018, 0.0004), (0, PL / 2 - 0.009, PT / 2 + 0.0008))
+    geom = bmesh.ops.create_circle(bm, cap_ends=True, segments=10, radius=0.0018)
+    bmesh.ops.translate(bm, vec=(0.012, PL / 2 - 0.009, PT / 2 + 0.0008), verts=geom["verts"])
+    mesh_object(col, "Phone Front Details", bm, [lens], smooth=False)
+
+    # Rear camera bump with two lenses and side buttons.
+    bm = bmesh.new()
+    box(bm, (0.026, 0.026, 0.002), (-PW / 2 + 0.019, PL / 2 - 0.019, -PT / 2 - 0.001))
+    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.004, segments=3, affect="EDGES")
+    for x, y, z in [(PW / 2 + 0.0005, 0.03, 0), (PW / 2 + 0.0005, 0.012, 0), (-PW / 2 - 0.0005, 0.02, 0)]:
+        box(bm, (0.0016, 0.012 if y != 0.03 else 0.016, 0.003), (x, y, z))
+    mesh_object(col, "Phone Bump + Buttons", bm, [frame])
+    bm = bmesh.new()
+    for dy in (0.0, -0.011):
+        geom = bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.0045, radius2=0.0045, depth=0.0016)
+        bmesh.ops.translate(bm, vec=(-PW / 2 + 0.019 - 0.005, PL / 2 - 0.019 + 0.0055 + dy, -PT / 2 - 0.0028),
+                            verts=geom["verts"])
+    mesh_object(col, "Phone Lenses", bm, [lens])
+
+    # Algae on the back edge and a couple of barnacles: it has been down there a while.
+    bm = bmesh.new()
+    for cx, cy, r in [(0.02, -0.05, 0.016), (-0.022, -0.065, 0.01)]:
+        ring = [bm.verts.new((cx + math.cos(2 * math.pi * k / 10) * r * rng.uniform(0.6, 1.0),
+                              cy + math.sin(2 * math.pi * k / 10) * r * rng.uniform(0.6, 1.0),
+                              -PT / 2 - 0.0003)) for k in range(10)]
+        bm.faces.new(list(reversed(ring)))
+    mesh_object(col, "Phone Algae", bm, [algae], smooth=False)
+    bm = bmesh.new()
+    for x, y in [(0.025, -0.062), (0.018, -0.068)]:
+        geom = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=True, segments=8,
+                                     radius1=0.0035, radius2=0.0015, depth=0.003)
+        bmesh.ops.transform(bm, matrix=Matrix.Translation((x, y, -PT / 2 - 0.0015)) @ Matrix.Rotation(math.pi, 4, "X"),
+                            verts=geom["verts"])
+    mesh_object(col, "Phone Barnacles", bm, [barnacle], smooth=False)
+
+    for obj in col.objects:
+        obj.rotation_euler = (math.radians(6), math.radians(-4), math.radians(20))
+    finish(col, "trash-phone")
+
+
 build_bottle()
 build_laptop()
 build_net()
 build_can()
+build_bag()
+build_phone()
