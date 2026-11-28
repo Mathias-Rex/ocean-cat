@@ -1,0 +1,7 @@
+- ha felmegy a macska a hajóhoz akkkor megjelenik a menü
+- ha megnyitod a játékot akkkor megjelenik a menü
+- miután lefogy az életed visszakerülsz a hajóra és megjelenik a menü
+- a menüben végrehajtható
+- controls beállítások
+- sfx hangerő beállítása
+- nehézségi szint amiből 3 van easy, medium, hard

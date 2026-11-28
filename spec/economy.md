@@ -1,0 +1,5 @@
+- fizető eszköz: coin
+- lehet vásárolni életet maximum 2 darabot (1 élet ára: 125)
+- lehet búvártalpat venni amitől a macska 1,5x gyorsabb lesz (ára: 50)
+- lehet venni szigonyt amivel lehet harcolnni a cápák ellen a szigonyt space-el lehet irányítani (ára:100)
+- lehet venni teherbírást, amitől 2x annyi szemetet bír el ezt a folyamatot 10x végezheti el a játékos (ára:100)

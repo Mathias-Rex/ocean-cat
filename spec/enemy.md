@@ -1,0 +1,2 @@
+- cápa:ellenség aki össze-vissza megy és ha túl közel mész hozzá, macska vagy, akkor észlel és követ. ha nekimész kinyitja a száját, megeszik és lemegy egy egész életed
+- tengeri sün: a víz alján a talajon csuszik ha nekimész lemegy egy fél életed

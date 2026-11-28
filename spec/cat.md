@@ -1,0 +1,4 @@
+- a macska a vízben mozog a controls szerint fel, le jobbra balra
+- alapból 3 élete van, de lehet vásárolni többet
+- teherbírás: a macska max 3 darab szemetet tud vinni de ez változik amikor vásárol a játék közben
+- a macska palackjában van oxigén ami elfogy ha túl kevés akkor elfogy 0,5 élet, a macska felmegy a víz felszinére

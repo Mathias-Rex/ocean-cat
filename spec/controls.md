@@ -1,0 +1,4 @@
+- irányításmódok:
+- menüben kiválasztható két opció
+- első opció: nyilakkal fel, le, jobbra, balra nyillal irányitod a macska mozgását
+- második opció: w,a,s,d gombokkal irányitod a macska mozgását 

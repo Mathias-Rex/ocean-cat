@@ -1,0 +1,5 @@
+- több értékü szemét van
+- legkevesebb értékü szemetek: a műanyag palack, ami a víz tetején lebeg, az értéke:10 coin , fém dobozos üdítő értéke:10 coin , műanyag zacskó értéke: 5 coin 
+- halász háló: ha üres akkor értéke:15 coin  ha van benne valami akkor az értéke összeadódik a benne lévő szeméttel
+- mobil telefon értéke:30 coin
+- laptop értéke:35 coin

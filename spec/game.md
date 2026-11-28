@@ -1,0 +1,10 @@
+- jobbra balra van még egy-egy képernyő és lefelé is egy
+- minél lejjebb van a macska annál több az enemy
+- a hajó a felszinen lebeg
+- a macska a hajórol indul a víbe bikva
+- a macska szemetet szedi fel amiből a teherbírás szerint tud mennyiségben felszedni
+- hogy elkapd a szemetet nyomni kell az e gombot 2 másodpercig
+- oxigén fogyasztás: a macska nem tud a végtelenségig a víz alatt maradni. a palcknak az oxigén tartalma a víz alá lebukás után folyamatosan fogy. a boltban vásárolni lehet hogy több oxigén legyen, ez azért kell hogy tovább maradhasson a víz alatt
+- az easy szinten 2 cápa és 5 tengeri sün van
+- a medium szinten 4 cápa és 7 tengeri sün van
+- a hard szinte 8 cápa és 10 tengeri sün van
