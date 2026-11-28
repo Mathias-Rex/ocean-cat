@@ -20,6 +20,48 @@ export class SeabedDecorationEntity extends WorldEntity {
     const isReef = kind === "coralReef";
     scene.worldView.attachModelOrBox(this, kind, isReef ? [264, 144, 168] : [145, 86, 103], isReef ? 0xd45c74 : 0x716d62, { scale });
     this.visual.rotation.y = rotationY;
+    this.opacity = 1;
+    // Decorations in front of the play plane cover it; they fade when something playable is behind them.
+    this.covers = renderZ > 0;
+    if (this.covers) this.prepareCoverFade(scene);
+  }
+
+  prepareCoverFade(scene) {
+    this.visual.updateMatrixWorld(true);
+    const size = new THREE.Box3().setFromObject(this.visual).getSize(new THREE.Vector3());
+    this.halfWidth = size.x / 2;
+    this.halfHeight = size.y / 2;
+    // A plane closer to the camera is magnified around the screen centre.
+    const distance = scene.worldView.camera.position.z;
+    this.projection = distance / (distance - this.renderZ);
+    this.materials = [];
+    this.visual.traverse((child) => {
+      if (!child.material) return;
+      for (const material of Array.isArray(child.material) ? child.material : [child.material]) {
+        material.transparent = true;
+        this.materials.push(material);
+      }
+    });
+  }
+
+  coversAny(targets) {
+    const scene = this.scene;
+    const p = this.projection;
+    const screenX = scene.cameraX + (this.x - scene.cameraX) * p;
+    const screenY = scene.cameraY + (this.y - scene.cameraY) * p;
+    return targets.some((target) => {
+      if (!target?.active || target.destroyed) return false;
+      const reach = target.hitbox ? Math.max(target.hitbox.rx ?? target.hitbox.radius, target.hitbox.ry ?? target.hitbox.radius) : 0;
+      return Math.abs(target.x - screenX) < this.halfWidth * p + reach && Math.abs(target.y - screenY) < this.halfHeight * p + reach;
+    });
+  }
+
+  update(dt) {
+    if (!this.covers) return;
+    const target = this.coversAny(this.scene.coverTargets()) ? DECORATION.coverOpacity : 1;
+    const step = DECORATION.coverFadeRate * dt;
+    this.opacity = Math.abs(target - this.opacity) <= step ? target : this.opacity + Math.sign(target - this.opacity) * step;
+    for (const material of this.materials) material.opacity = this.opacity;
   }
 }
 

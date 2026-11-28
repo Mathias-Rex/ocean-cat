@@ -8,7 +8,7 @@ A szemét és az ellenségek a teljes területen helyezkednek el. A mélyebb zó
 
 ## 2D játéktér és ütközések
 
-A játék 2D: minden játékobjektum ugyanazon a síkon helyezkedik el és az X/Y koordináták mentén mozog. A 3D modellek mélysége csak látványbeli; a Z tengelyen nincs mozgás vagy ütközésvizsgálat. Az ütközésvizsgálat kizárólag a játéktéri síkban, egyszerű kör- és ellipszishitboxokkal történik. Minden hitbox az objektum Phaser-objektumához tartozik, és a modell látványától függetlenül állítható.
+A játék 2D: minden játékobjektum ugyanazon a síkon helyezkedik el és az X/Y koordináták mentén mozog. A 3D modellek mélysége csak látványbeli; a Z tengelyen nincs mozgás vagy ütközésvizsgálat. Az ütközésvizsgálat kizárólag a játéktéri síkban, egyszerű kör- és ellipszishitboxokkal történik. Minden hitbox az objektum Phaser-objektumához tartozik, és a modell látványától függetlenül állítható. A hitbox a modellel együtt fordul a képernyőre merőleges tengely körül, így például a függőlegesen úszó macska ellipszise is függőleges.
 
 Az `F2` billentyű kapcsolja a debug módot. Bekapcsolva a képernyőn a körök és ellipszisek körvonalai láthatók, kameragörgetés közben az objektumokkal együtt mozogva; a macska élete és oxigénje teljesen feltöltődik, majd egyik sem csökken. A debug mód fejlesztői szerveren (`npm run dev`) alapból bekapcsolt, a kiadott (GitHub Pages) buildben alapból kikapcsolt.
 
@@ -22,7 +22,7 @@ Az `F2` billentyű kapcsolja a debug módot. Bekapcsolva a képernyőn a körök
 - Buborékok emelkednek az aljzattól a felszín felé több parallax rétegben. A mozgás a `study/cat-anim` tanulmányban használt megoldáshoz igazodhat.
 - A mélységi zónák vizuális színnel vagy fénnyel jelezhetik, hogy a játékos mélyebbre jutott.
 
-A modellek méretét a `study/all-assets` tanulmány méterben megadott célmérete határozza meg (például macska 1,1 m, cápa 2,6 m, hajó 4,16 m, szikla 1,21 m, korallzátony 2,2 m), egységes 120 játéktéri egység/méter szorzóval; így egymáshoz képesti méretarányuk megmarad. A tengerfenéki dekorációk ezen felül spawnoláskor véletlenszerűen 75–150%-os skálát és 0–360 fok közötti elfordulást kapnak a függőleges tengelyük körül. A többi modell mérete nem változik. A dekorációk a képernyő síkjára merőleges tengely körül nem foroghatnak, és nem takarhatják el a macskát, a begyűjthető tárgyakat, az ellenségeket vagy az oxigénjelzőt.
+A modellek méretét a `study/all-assets` tanulmány méterben megadott célmérete határozza meg (például macska 1,1 m, cápa 2,6 m, hajó 4,16 m, szikla 1,21 m, korallzátony 2,2 m), egységes 120 játéktéri egység/méter szorzóval; így egymáshoz képesti méretarányuk megmarad. A tengerfenéki dekorációk ezen felül spawnoláskor véletlenszerűen 75–150%-os skálát és 0–360 fok közötti elfordulást kapnak a függőleges tengelyük körül. A többi modell mérete nem változik. A dekorációk a képernyő síkjára merőleges tengely körül nem foroghatnak. A játék síkjában nincs dekoráció: két sor a játéksík előtt (takaró sorok), kettő mögötte (takart sorok) helyezkedik el, egymástól egyenlő Z-távolságra. Egy soron belül az elemek nem kerülhetnek közel azonos pozícióra. Az elülső sorok elemei áttetszővé halványulnak, amikor a macska, egy ellenség vagy begyűjthető tárgy mögöttük van, így nem takarják el őket. A dekorációk az oxigénjelzőt sem takarhatják.
 
 ## Mélység és kockázat–jutalom
 

@@ -128,18 +128,25 @@ export const DEBUG = Object.freeze({
   godModeByDefault: import.meta.env.DEV,
 });
 
+// Seabed decorations sit in planes parallel to the play plane, never in it: `layersPerSide` planes in
+// front of it (they cover) and as many behind it, `layerSpacing` apart along Z.
 export const DECORATION = Object.freeze({
-  rockCount: 8,
-  reefCount: 6,
-  backDepth: -2,
-  frontDepth: 8,
+  kinds: ["seabedRock", "coralReef"],
+  layersPerSide: 2,
+  layerSpacing: 110,
+  itemsPerLayer: 4,
   horizontalPadding: 90,
   boatClearanceX: 560,
-  minimumSpacing: 150,
-  placementAttempts: 80,
+  // Minimum free gap between neighbours of the same row, in px.
+  rowGap: 40,
+  // Footprint allowance for the random rotation around the vertical axis.
+  footprintFactor: 1.2,
   seabedOffsetY: 0,
   minScalePercent: 75,
   maxScalePercent: 150,
+  // Covering decorations fade so they never hide the cat, enemies or trash (spec/environment.md).
+  coverOpacity: 0.3,
+  coverFadeRate: 4,
 });
 
 // Underwater look: the play plane sits at z = 0; seabed and surface recede along -Z and fade into the water.

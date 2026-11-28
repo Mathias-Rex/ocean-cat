@@ -45,6 +45,16 @@ export default class WorldEntity extends Phaser.GameObjects.GameObject {
     this.collision?.syncDebug(this);
   }
 
+  /** The hitbox turns with the model around the screen normal: swimmers by heading, others by rotation. */
+  get hitboxAngle() {
+    return this.orientation ? this.orientation.heading : this.rotation;
+  }
+
+  /** True while a swimmer is rolled belly-down toward the left, which mirrors its vertical hitbox offset. */
+  get hitboxMirrored() {
+    return this.orientation ? Math.cos(this.orientation.roll) < 0 : false;
+  }
+
   setHitbox(hitbox) {
     this.hitbox = hitbox;
     return this;

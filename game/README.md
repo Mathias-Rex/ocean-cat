@@ -18,5 +18,6 @@ Each new run randomly scatters seabed rock and coral reef models across the full
 
 - Every model is sized from the meter values of `study/all-assets` (`MODEL_SPECS` in `src/config/tuning.js`) at `PIXELS_PER_METER` (120). Static models are merged per material at first use to keep draw calls low.
 - A narrow perspective camera shows the z = 0 play plane at exactly 720 px tall; the procedural seabed and water surface (`src/world/OceanEnvironment.js`) recede along -Z and fade into the water colour, which darkens with the diver's depth.
-- Swimmers (cat, shark, harpoon, spear) use `SwimOrientation`: they turn toward their heading around the screen normal and roll around their long axis so the belly stays down.
+- Swimmers (cat, shark, harpoon, spear) use `SwimOrientation`: they turn toward their heading around the screen normal and roll around their long axis so the belly stays down. Hitboxes turn with them (rotated-ellipse overlap in `CollisionSystem`).
+- Seabed decorations fill two planes in front of and two behind the play plane (none in it), one per equal slot in each row; front ones fade while a playable object is behind them.
 - `src/assets.js` loads the rigged cat from `assets/cat-swim-rigged.glb`, a copy of `study/cat-anim/cat-swim-rigged.glb`; re-copy it after rebuilding the rig.

@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { BOAT, BUBBLES, DEBUG, DECORATION, DIFFICULTIES, INITIAL_AREA, PLAYER, SHOP, VIEW, WORLD } from "../config/tuning.js";
+import { BOAT, BUBBLES, DEBUG, DECORATION, DIFFICULTIES, MODEL_SPECS, PIXELS_PER_METER, PLAYER, SHOP, VIEW, WORLD } from "../config/tuning.js";
 import RunState from "../state/RunState.js";
 import ThreeWorld from "../world/ThreeWorld.js";
 import WorldObjectRegistry from "../world/WorldObjectRegistry.js";
@@ -75,6 +75,7 @@ export class PlayScene extends Phaser.Scene {
     this.terminal = false;
     this.pickups = [];
     this.sharks = [];
+    this.urchins = [];
     this.cameraX = VIEW.width / 2;
     this.cameraY = VIEW.height / 2;
 
@@ -131,28 +132,35 @@ export class PlayScene extends Phaser.Scene {
       const y = onStartingScreen ? VIEW.height * 0.76 : weightedY();
       this.sharks.push(new SharkEntity(this, x, y));
     }
-    for (let i = 0; i < count.urchins; i += 1) new UrchinEntity(this, 160 + Math.random() * (WORLD.width - 320));
+    for (let i = 0; i < count.urchins; i += 1) this.urchins.push(new UrchinEntity(this, 160 + Math.random() * (WORLD.width - 320)));
   }
 
+  /**
+   * Fills the decoration planes parallel to the play plane (none in it). Each row is split into equal
+   * slots with one decoration per slot, so neighbours in a row never land on top of each other.
+   */
   spawnSeabedDecorations() {
-    const placements = [];
-    const definitions = [
-      ...Array(DECORATION.rockCount).fill("seabedRock"),
-      ...Array(DECORATION.reefCount).fill("coralReef"),
-    ];
-    for (const kind of definitions) {
-      let x = 0;
-      for (let attempt = 0; attempt < DECORATION.placementAttempts; attempt += 1) {
-        x = DECORATION.horizontalPadding + Math.random() * (WORLD.width - DECORATION.horizontalPadding * 2);
-        const awayFromBoat = x > DECORATION.boatClearanceX;
-        const spaced = placements.every((placed) => Math.abs(placed - x) >= DECORATION.minimumSpacing);
-        if (awayFromBoat && spaced) break;
+    const start = DECORATION.boatClearanceX;
+    const slotWidth = (WORLD.width - DECORATION.horizontalPadding - start) / DECORATION.itemsPerLayer;
+    for (const side of [-1, 1]) {
+      for (let level = 1; level <= DECORATION.layersPerSide; level += 1) {
+        const renderZ = side * level * DECORATION.layerSpacing;
+        for (let slot = 0; slot < DECORATION.itemsPerLayer; slot += 1) {
+          const kind = DECORATION.kinds[Math.floor(Math.random() * DECORATION.kinds.length)];
+          const scalePercent = DECORATION.minScalePercent + Math.random() * (DECORATION.maxScalePercent - DECORATION.minScalePercent);
+          const scale = scalePercent / 100;
+          const halfWidth = (MODEL_SPECS[kind].meters * PIXELS_PER_METER * scale * DECORATION.footprintFactor) / 2;
+          const free = Math.max(0, slotWidth - DECORATION.rowGap - halfWidth * 2);
+          const x = start + slot * slotWidth + DECORATION.rowGap / 2 + halfWidth + Math.random() * free;
+          new SeabedDecorationEntity(this, kind, x, renderZ, scale, Math.random() * Math.PI * 2);
+        }
       }
-      placements.push(x);
-      const renderZ = Math.random() < 0.5 ? DECORATION.backDepth : DECORATION.frontDepth;
-      const scalePercent = DECORATION.minScalePercent + Math.random() * (DECORATION.maxScalePercent - DECORATION.minScalePercent);
-      new SeabedDecorationEntity(this, kind, x, renderZ, scalePercent / 100, Math.random() * Math.PI * 2);
     }
+  }
+
+  /** Playable objects that covering decorations must not hide. */
+  coverTargets() {
+    return [this.player, ...this.sharks, ...this.urchins, ...this.pickups];
   }
 
   toggleDebug() {

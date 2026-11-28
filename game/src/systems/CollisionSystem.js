@@ -8,28 +8,62 @@ function extents(hitbox) {
   return { rx: hitbox.rx, ry: hitbox.ry };
 }
 
-function hitboxCenter(entity) {
-  return { x: entity.x + (entity.hitbox.offsetX ?? 0), y: entity.y + (entity.hitbox.offsetY ?? 0) };
+const BOUNDARY_SAMPLES = 32;
+
+/**
+ * World-space pose of an entity's hitbox. The ellipse turns with the model around the screen normal
+ * (`hitboxAngle`), and its offset follows the model, including the belly-down roll (`hitboxMirrored`).
+ */
+export function hitboxPose(entity) {
+  const hitbox = entity.hitbox;
+  const angle = entity.hitboxAngle ?? 0;
+  const offsetX = hitbox.offsetX ?? 0;
+  const offsetY = (hitbox.offsetY ?? 0) * (entity.hitboxMirrored ? -1 : 1);
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return {
+    x: entity.x + offsetX * cos - offsetY * sin,
+    y: entity.y + offsetX * sin + offsetY * cos,
+    angle, cos, sin, ...extents(hitbox),
+  };
 }
 
+function insideEllipse(x, y, pose) {
+  const dx = x - pose.x;
+  const dy = y - pose.y;
+  const localX = dx * pose.cos + dy * pose.sin;
+  const localY = -dx * pose.sin + dy * pose.cos;
+  return (localX * localX) / (pose.rx * pose.rx) + (localY * localY) / (pose.ry * pose.ry) <= 1;
+}
+
+function boundaryTouches(pose, other) {
+  for (let i = 0; i < BOUNDARY_SAMPLES; i += 1) {
+    const t = (i / BOUNDARY_SAMPLES) * Math.PI * 2;
+    const localX = Math.cos(t) * pose.rx;
+    const localY = Math.sin(t) * pose.ry;
+    if (insideEllipse(pose.x + localX * pose.cos - localY * pose.sin, pose.y + localX * pose.sin + localY * pose.cos, other)) return true;
+  }
+  return false;
+}
+
+/**
+ * Overlap of two rotated ellipses (circles are ellipses with equal radii). After a bounding-circle
+ * rejection, it tests whether either centre lies inside the other ellipse or any sampled boundary point
+ * of one lies inside the other. Grazing contacts thinner than the sample spacing can be missed.
+ */
 export function hitboxesOverlap(a, b) {
   if (!a?.hitbox || !b?.hitbox) return false;
-  const ac = hitboxCenter(a);
-  const bc = hitboxCenter(b);
-  const dx = ac.x - bc.x;
-  const dy = ac.y - bc.y;
-
+  const pa = hitboxPose(a);
+  const pb = hitboxPose(b);
+  const dx = pa.x - pb.x;
+  const dy = pa.y - pb.y;
+  const reach = Math.max(pa.rx, pa.ry) + Math.max(pb.rx, pb.ry);
+  if (dx * dx + dy * dy > reach * reach) return false;
   if (a.hitbox.type === "circle" && b.hitbox.type === "circle") {
-    const radius = a.hitbox.radius + b.hitbox.radius;
+    const radius = pa.rx + pb.rx;
     return dx * dx + dy * dy <= radius * radius;
   }
-
-  // Axis-aligned ellipse overlap using the summed radii as a small, stable 2D proxy.
-  const ae = extents(a.hitbox);
-  const be = extents(b.hitbox);
-  const rx = ae.rx + be.rx;
-  const ry = ae.ry + be.ry;
-  return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1;
+  return insideEllipse(pa.x, pa.y, pb) || insideEllipse(pb.x, pb.y, pa) || boundaryTouches(pa, pb) || boundaryTouches(pb, pa);
 }
 
 // Outline geometry is built around the origin and moved with `position`, so its bounding sphere stays
@@ -74,9 +108,11 @@ export default class CollisionSystem {
       entity.debugShape = makeOutline(entity.hitbox, entity.debugColor ?? 0x5af1c0);
       this.worldView.scene3d.add(entity.debugShape);
     }
-    const center = hitboxCenter(entity);
-    const mapped = this.worldView.toWorld(center.x, center.y, OUTLINE_Z);
+    const pose = hitboxPose(entity);
+    const mapped = this.worldView.toWorld(pose.x, pose.y, OUTLINE_Z);
     entity.debugShape.position.set(mapped.x, mapped.y, mapped.z);
+    // Game-plane angles turn clockwise on screen (y down), Three.js angles counter-clockwise.
+    entity.debugShape.rotation.z = -pose.angle;
   }
 
   detachDebug(entity) {
