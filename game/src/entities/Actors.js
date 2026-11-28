@@ -24,7 +24,7 @@ export class EnvironmentEntity extends WorldEntity {
 }
 
 export class SeabedDecorationEntity extends WorldEntity {
-  constructor(scene, kind, x, renderZ, scale, rotationY) {
+  constructor(scene, kind, x, renderZ, scale, rotationY, shade = 1) {
     // Stand on the dunes of this plane: the seabed is higher or lower than WORLD.seabedY away from z = 0.
     const groundY = WORLD.seabedY - seabedHeight(x - WORLD.width / 2, renderZ);
     super(scene, `seabed-decoration-${kind}`, x, groundY + DECORATION.seabedOffsetY, {
@@ -38,10 +38,20 @@ export class SeabedDecorationEntity extends WorldEntity {
     const color = DECORATION_FALLBACK_COLORS[kind] ?? 0x716d62;
     scene.worldView.attachModelOrBox(this, kind, [size, size * 0.6, size * 0.7], color, { scale });
     this.visual.rotation.y = rotationY;
+    if (shade !== 1) this.applyShade(shade);
     this.opacity = 1;
     // Decorations in front of the play plane cover it; they fade when something playable is behind them.
     this.covers = renderZ > 0;
     if (this.covers) this.prepareCoverFade(scene);
+  }
+
+  /** Darkens this copy (its materials are per-instance clones): far planes recede into the gloom. */
+  applyShade(shade) {
+    this.visual.traverse((child) => {
+      for (const material of Array.isArray(child.material) ? child.material : child.material ? [child.material] : []) {
+        material.color?.multiplyScalar(shade);
+      }
+    });
   }
 
   prepareCoverFade(scene) {
@@ -208,11 +218,10 @@ export class PlayerEntity extends WorldEntity {
     this.orientation.update(dt, swimming ? Math.atan2(moveY, moveX) : horizontalHeading(this.facingX));
 
     this.x = clampX(this.x);
-    this.y = THREE.MathUtils.clamp(
-      this.y,
-      WORLD.surfaceY - PLAYER.topClearance,
-      WORLD.seabedY - PLAYER.bottomClearance,
-    );
+    // Swimming keeps the cat in the water; only an out-of-oxygen cat floats up to the surface line.
+    const atSurface = this.autoSurface || this.hasSurfaced;
+    const topY = atSurface ? surfaceLimit : WORLD.surfaceY + PLAYER.swimTopBelowSurface;
+    this.y = THREE.MathUtils.clamp(this.y, topY, WORLD.seabedY - PLAYER.bottomClearance);
     // Blink while invulnerable after a hit (spec/cat.md).
     this.visible = this.invulnerableMs <= 0 || Math.floor(this.invulnerableMs / 100) % 2 === 0;
     this.pickupTarget = this.findPickup();

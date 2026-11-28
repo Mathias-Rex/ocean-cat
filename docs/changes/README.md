@@ -26,7 +26,7 @@ Ez a mappa az architekturális review (`review/game-architecture-review.md`) ut�
 | 06 | [06-swim-orientation.md](06-swim-orientation.md) | Úszók forgása: haladási irány és hassal lefelé |
 | 07 | [07-rotated-hitboxes-and-debug-outlines.md](07-rotated-hitboxes-and-debug-outlines.md) | Forgó hitbox, eltűnő debug-körvonal |
 | 08 | [08-ocean-environment-camera-depth.md](08-ocean-environment-camera-depth.md) | Kamera, tengerfenék, vízfelszín, ég, mélységi sötétedés, hajó ringása |
-| 09 | [09-seabed-decoration-layers.md](09-seabed-decoration-layers.md) | Dekorációs síkok, átfedésmentes elhelyezés, halványítás |
+| 09 | [09-seabed-decoration-layers.md](09-seabed-decoration-layers.md) | Tengerfenéki dekoráció: 2 elülső + 3 hátsó sík, sűrű elhelyezés, méret, talajra ültetés, sötétítés, halványítás |
 | 10 | [10-pause-menu-and-settings.md](10-pause-menu-and-settings.md) | Szünetmenü: beállítások, újraindítás, kilépés-megerősítés |
 | 11 | [11-gameplay-spec-alignment.md](11-gameplay-spec-alignment.md) | Hajó középen, folyamatos célzás, nehézség, harapás, háló tartalma |
 | 12 | [12-i18n.md](12-i18n.md) | Szövegek szótárban, ékezetekkel |
@@ -34,9 +34,11 @@ Ez a mappa az architekturális review (`review/game-architecture-review.md`) ut�
 | 14 | [14-tooling-lint-format-test.md](14-tooling-lint-format-test.md) | ESLint, Prettier, Vitest |
 | 15 | [15-remaining-work.md](15-remaining-work.md) | **Ami még hátravan**, megvalósítási tervvel és kódmintákkal |
 | 16 | [16-pause-resume-fix.md](16-pause-resume-fix.md) | Javítás: a „Folytatás” nem zárta be a szünetpanelt |
-| 17 | [17-dense-decorations-and-baked-models.md](17-dense-decorations-and-baked-models.md) | Sűrű dekoráció (kavics, sziklafal), statikus modellek egy mesh-be sütve |
+| 17 | [17-baked-static-models.md](17-baked-static-models.md) | Statikus modellek egyetlen mesh-be sütve (teljesítmény) |
 | 18 | [18-pickup-progress-popup.md](18-pickup-progress-popup.md) | A felvételi számláló sikeres felvétel után eltűnik |
-| 19 | [19-decoration-grounding-layers-scale.md](19-decoration-grounding-layers-scale.md) | Dekoráció a talajon, jól elkülönülő 2-2 sík, 75–300%-os méret |
+| 20 | [20-cat-surface-limit.md](20-cat-surface-limit.md) | Javítás: a macska nem repülhet ki a vízből |
+| 21 | [21-enemy-spawn-safe-zone.md](21-enemy-spawn-safe-zone.md) | Javítás: nincs ellenség a kezdő képernyőn |
+| 22 | [22-dock-panel-compact.md](22-dock-panel-compact.md) | Javítás: a kereskedési menü görgetés nélkül, kisebb margókkal |
 
 ## Architektúra egy képben
 

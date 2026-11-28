@@ -13,7 +13,8 @@ Az alap mozgási sebesség a kiinduló érték; a búváruszony 1,5-szeres sebes
 - A macska 3 élettel kezdi az új játékot.
 - A cápa harapása 1 életet vesz el.
 - A tengeri sünnel való ütközés 0,5 életet vesz el.
-- Az oxigén teljes elfogyásakor a macska automatikusan a vízfelszín fölé úszik.
+- Úszás közben a macska a vízben marad: nem emelkedhet a felszín fölé, a háta legfeljebb a vízfelszínig ér.
+- Az oxigén teljes elfogyásakor a macska automatikusan a vízfelszínre úszik, és félig kiemelkedve lebeg rajta; nem repül a víz fölött.
 - Az oxigén elfogyása után minden 5 másodpercben 0,5 élet vész el. Az időzítés az oxigén elfogyásának pillanatában indul, tehát az első másodperc is beleszámít; az első fél élet 5 másodperc elteltével vész el. A sebzés ezt követően 5 másodpercenként ismétlődik, amíg a macska fel nem ér a vízfelszín fölé.
 - Ha a sebzés az életet nullára csökkenti, az aktuális játékmenet véget ér.
 

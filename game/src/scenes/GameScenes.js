@@ -5,6 +5,7 @@ import RunState from "../state/RunState.js";
 import ThreeWorld from "../world/ThreeWorld.js";
 import WorldObjectRegistry from "../world/WorldObjectRegistry.js";
 import { layoutDecorations } from "../world/decorationLayout.js";
+import { sharkSpawnPoints, urchinSpawnXs } from "../world/enemySpawns.js";
 import CollisionSystem, { hitboxesOverlap } from "../systems/CollisionSystem.js";
 import InputController from "../systems/InputController.js";
 import OxygenSystem from "../systems/OxygenSystem.js";
@@ -190,24 +191,11 @@ export class PlayScene extends Phaser.Scene {
     }
   }
 
+  /** Enemies spawn only outside the starting screen and its safety margin (src/world/enemySpawns.js). */
   spawnEnemies() {
     const count = DIFFICULTIES[this.state.difficulty];
-    // Deeper spawn points are more likely (spec/enemy.md).
-    const weightedY = () => {
-      const depth = Math.pow(Math.random(), 0.62);
-      return WORLD.surfaceY + 90 + depth * (WORLD.seabedY - WORLD.surfaceY - 120);
-    };
-    // The starting screen is the middle one of the top row, where the boat floats.
-    const startScreenLeft = BOAT.x - VIEW.width / 2;
-    for (let i = 0; i < count.sharks; i += 1) {
-      // The first shark is visible on the starting screen but outside its detection radius.
-      const onStartingScreen = i === 0;
-      const x = onStartingScreen ? startScreenLeft + VIEW.width * 0.78 : 430 + Math.random() * (WORLD.width - 500);
-      const y = onStartingScreen ? VIEW.height * 0.76 : weightedY();
-      this.sharks.push(new SharkEntity(this, x, y));
-    }
-    for (let i = 0; i < count.urchins; i += 1)
-      this.urchins.push(new UrchinEntity(this, 160 + Math.random() * (WORLD.width - 320)));
+    for (const point of sharkSpawnPoints(count.sharks)) this.sharks.push(new SharkEntity(this, point.x, point.y));
+    for (const x of urchinSpawnXs(count.urchins)) this.urchins.push(new UrchinEntity(this, x));
   }
 
   spawnSeabedDecorations() {
@@ -219,6 +207,7 @@ export class PlayScene extends Phaser.Scene {
         placement.renderZ,
         placement.scale,
         placement.rotationY,
+        placement.shade,
       );
     }
   }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOAT, DECORATION } from "../src/config/tuning.js";
 import {
+  decorationPlanes,
   footprintHalfWidth,
   freeSegments,
   layoutDecorations,
@@ -23,12 +24,12 @@ describe("layoutDecorations", () => {
     it(`packs dense, non-overlapping rows outside the play plane (seed ${seed})`, () => {
       const placements = layoutDecorations({ boatX: BOAT.x, random: seededRandom(seed) });
       const rows = Map.groupBy(placements, (placement) => placement.renderZ);
-      const expectedPlanes = [-2, -1, 1, 2].map((level) => level * DECORATION.layerSpacing);
+      const expectedPlanes = [-3, -2, -1, 1, 2].map((level) => level * DECORATION.layerSpacing);
       expect([...rows.keys()].sort((a, b) => a - b)).toEqual(expectedPlanes);
       const segments = freeSegments(BOAT.x);
       for (const [renderZ, row] of rows) {
-        // Dense: far more than the former 4 items per row.
-        expect(row.length).toBeGreaterThanOrEqual(10);
+        // Dense: far more than the former 4 items per row (the far-back plane holds only big pieces).
+        expect(row.length).toBeGreaterThanOrEqual(renderZ === -3 * DECORATION.layerSpacing ? 6 : 10);
         if (renderZ > 0) expect(row.some((placement) => placement.kind === "seabedCliff")).toBe(false);
         const sorted = [...row].sort((a, b) => a.x - b.x);
         for (let i = 1; i < sorted.length; i += 1) {
@@ -102,10 +103,30 @@ describe("decoration scale limits", () => {
       value = (value * 16807) % 2147483647;
       return (value - 1) / 2147483646;
     };
+    const minByZ = new Map(decorationPlanes().map((plane) => [plane.renderZ, plane.minPercent / 100]));
     for (const placement of layoutDecorations({ boatX: BOAT.x, random })) {
-      const limit = maxScalePercent(placement.kind, placement.renderZ > 0) / 100;
-      expect(placement.scale).toBeGreaterThanOrEqual(DECORATION.minScalePercent / 100 - 1e-9);
+      const min = minByZ.get(placement.renderZ);
+      const limit = Math.max(min, maxScalePercent(placement.kind, placement.renderZ > 0) / 100);
+      expect(placement.scale).toBeGreaterThanOrEqual(min - 1e-9);
       expect(placement.scale).toBeLessThanOrEqual(limit + 1e-9);
     }
+  });
+
+  it("adds a third back plane whose minimum is twice the normal minimum", () => {
+    const planes = decorationPlanes();
+    expect(planes.filter((plane) => plane.renderZ < 0)).toHaveLength(3);
+    expect(planes.filter((plane) => plane.renderZ > 0)).toHaveLength(2);
+    const farBack = planes.find((plane) => plane.level === -3);
+    expect(farBack.minPercent).toBe(DECORATION.minScalePercent * 2);
+    expect(planes.find((plane) => plane.level === -1).minPercent).toBe(DECORATION.minScalePercent);
+  });
+
+  it("darkens the second and third back planes only", () => {
+    const shade = Object.fromEntries(decorationPlanes().map((plane) => [plane.level, plane.shade]));
+    expect(shade[-1]).toBe(1);
+    expect(shade[1]).toBe(1);
+    expect(shade[2]).toBe(1);
+    expect(shade[-2]).toBeLessThan(1);
+    expect(shade[-3]).toBeLessThan(shade[-2]);
   });
 });

@@ -60,7 +60,7 @@ planeGeometry(width, zFront, zBack, segmentsX, segmentsZ) {
 }
 ```
 
-**Tengerfenék:** dűnék determinisztikus szinuszokkal. A játéksík közelében lapos, hogy a dekorációk és a sünök ne lebegjenek. Előre is kinyúlik (`seabedFrontExtent = 320`), így a képernyő alját is kitölti.
+**Tengerfenék:** dűnék determinisztikus szinuszokkal. A játéksík közelében lapos, hogy a dekorációk és a sünök ne lebegjenek. Előre is kinyúlik (`seabedFrontExtent = 560`), így a képernyő alját is kitölti, és a játéksík előtti dekorációs síkok ([09](09-seabed-decoration-layers.md)) is talajon állnak.
 
 ```js
 function seabedHeight(x, z) {

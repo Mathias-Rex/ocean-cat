@@ -21,7 +21,7 @@ this.cameraY = this.clampCameraY(this.player.y);
 ```
 
 Ami a hajó helyétől függ, azt is át kellett írni:
-- az első cápa a **kezdő képernyőn** jelenik meg: `startScreenLeft = BOAT.x - VIEW.width / 2`, `x = startScreenLeft + VIEW.width * 0.78`;
+- ellenség a kezdő képernyőn és egy biztonsági sávban körülötte **nem** jelenik meg (lásd [21](21-enemy-spawn-safe-zone.md));
 - a palackot a hajótest alól (1730, 170) áthelyeztük (2700, 175)-re;
 - a dekoráció a hajó két oldalán hagy szabad sávot ([09](09-seabed-decoration-layers.md)).
 

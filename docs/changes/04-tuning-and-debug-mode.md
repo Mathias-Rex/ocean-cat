@@ -13,7 +13,7 @@ export const PLAYER = Object.freeze({
   surfaceSpeed: 300, autoSurfaceSpeed: 175,
   pickupHoldMs: 2000, pickupRadius: 95, invulnerableMs: 1000,
   start: { offsetFromBoatX: 60, yBelowSurface: 150 },
-  surfaceClearance: 20, topClearance: 35, bottomClearance: 15,
+  surfaceClearance: 6, swimTopBelowSurface: 18, bottomClearance: 15, // lásd 20
   harpoonOffset: 40, spearSpawnOffset: 62,
   aimRate: Math.PI * 0.9, maxAimRadians: Math.PI / 2, aimLineLength: 170,
   hurtFlashMs: 450,

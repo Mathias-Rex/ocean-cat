@@ -124,7 +124,7 @@ A modellek 120 px/m-en a korábbiakhoz képest kb. 1,4-szer nagyobbak, ezért a 
 
 ## 5.2 Statikus modellek összevonása anyagonként
 
-> **Frissítés:** a textúra nélküli modellek (hajó, dekoráció, szemét) mostantól egyetlen mesh-be vannak sütve, csúcsszínekkel; az anyagonkénti összevonás csak tartalék. Lásd [17](17-dense-decorations-and-baked-models.md).
+> **Frissítés:** a textúra nélküli modellek (hajó, dekoráció, szemét) mostantól egyetlen mesh-be vannak sütve, csúcsszínekkel; az anyagonkénti összevonás csak tartalék. Lásd [17](17-baked-static-models.md).
 
 **Probléma:** a hajó kb. 500 külön mesh-ből áll, ezért képkockánként kb. 1 400 rajzolási hívás volt, és egy render kb. 38 ms-ig tartott (Intel Iris Xe).
 

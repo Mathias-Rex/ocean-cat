@@ -376,11 +376,15 @@ button:disabled {
   background: #021923b8;
   backdrop-filter: blur(8px);
 }
+/* Trade (dock) panel: compact so it fits the stage without scrolling. */
+.dock-scrim {
+  padding: 8px;
+}
 .dock-panel {
   width: min(900px, 100%);
-  max-height: 94%;
-  overflow: auto;
-  padding: 25px;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 14px 18px;
   border: 1px solid #bbfff344;
   border-radius: 20px;
   background: #092d3df5;
@@ -392,8 +396,12 @@ button:disabled {
   align-items: center;
 }
 .dock-header h2 {
-  font: 700 2rem "Space Grotesk";
-  margin: 8px 0;
+  font: 700 1.45rem "Space Grotesk";
+  margin: 2px 0;
+}
+.dock-header p {
+  margin: 0;
+  font-size: 0.8rem;
 }
 .dock-header p,
 .dock-summary,
@@ -406,16 +414,17 @@ button:disabled {
 }
 .dock-oxygen b {
   display: block;
-  font: 700 1.4rem "Space Grotesk";
-  margin: 6px;
+  font: 700 1.15rem "Space Grotesk";
+  margin: 2px 0 4px;
 }
 .dock-summary {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
-  padding: 14px 0;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 7px 0;
   border-block: 1px solid #c3ffff22;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 .dock-summary span b {
   display: block;
@@ -425,10 +434,16 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
+  gap: 12px;
+  padding: 5px 0;
 }
 .trade-row p {
-  margin: 5px 0;
+  margin: 2px 0;
+  font-size: 0.85rem;
+}
+.dock-panel .primary-button {
+  margin-top: 0;
+  padding: 9px 14px;
 }
 .compact {
   width: auto;
@@ -437,7 +452,7 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 10px 0;
+  margin: 6px 0;
 }
 .shop-title > span + span {
   font-size: 0.76rem;
@@ -445,38 +460,38 @@ button:disabled {
 }
 .shop-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
 }
 .shop-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 12px;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
   background: #0d3b4c;
 }
 .shop-item strong {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 .shop-item p {
-  font-size: 0.75rem;
-  margin: 4px 0 0;
+  font-size: 0.72rem;
+  margin: 2px 0 0;
 }
 .shop-item button {
   white-space: nowrap;
-  padding: 9px;
-  font-size: 0.75rem;
+  padding: 7px 9px;
+  font-size: 0.72rem;
 }
 .dock-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: 8px;
   color: #9dbdc1;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
 }
 .pause-card {
   text-align: center;
@@ -583,10 +598,10 @@ button:disabled {
     font-size: 0.53rem;
   }
   .shop-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
   .dock-panel {
-    padding: 15px;
+    padding: 10px 12px;
   }
   .dock-summary {
     flex-wrap: wrap;

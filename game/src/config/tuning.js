@@ -54,8 +54,11 @@ export const PLAYER = Object.freeze({
   invulnerableMs: 1000,
   // The cat starts next to the boat, on the middle screen of the top row (spec/environment.md).
   start: { offsetFromBoatX: 60, yBelowSurface: 150 },
-  surfaceClearance: 20,
-  topClearance: 35,
+  // Out of oxygen the cat floats at the surface: its centre this many px above the surface line (half out).
+  surfaceClearance: 6,
+  // While swimming the cat stays in the water: its centre at least this many px below the surface line,
+  // so its back is just under the surface (the hitbox ry is 26).
+  swimTopBelowSurface: 18,
   bottomClearance: 15,
   harpoonOffset: 40,
   spearSpawnOffset: 62,
@@ -92,6 +95,8 @@ export const ENEMY = Object.freeze({
     bite: { durationMs: 450, animationSpeed: 3.5, lungeSpeed: 260, retreatMs: 900 },
   },
   urchin: { speed: 48, damageLives: 0.5, seabedOffset: 8, collision: { type: "ellipse", rx: 16, ry: 9 } },
+  // Enemies never spawn on the starting screen or within this many px of it (spec/enemy.md).
+  spawnSafeMargin: 200,
   spear: { speed: 780, cooldownMs: 1100, stunMs: 2100, range: 870, collision: { type: "ellipse", rx: 20, ry: 4 } },
 });
 
@@ -151,8 +156,8 @@ export const DEBUG = Object.freeze({
   godModeByDefault: import.meta.env.DEV,
 });
 
-// Seabed decorations sit in planes parallel to the play plane, never in it: `layersPerSide` planes in
-// front of it (they cover) and as many behind it, `layerSpacing` apart along Z.
+// Seabed decorations sit in planes parallel to the play plane, never in it: `frontLayers` planes in front
+// of it (they cover) and `backLayers` planes behind it, `layerSpacing` apart along Z.
 export const DECORATION = Object.freeze({
   // Weighted pick per item. `backOnly` kinds (tall cliffs) never stand in the covering front planes.
   kinds: [
@@ -162,7 +167,13 @@ export const DECORATION = Object.freeze({
     // The cliff is already a 2.2 m tower; at 300% it would outgrow the whole water column.
     { kind: "seabedCliff", weight: 1, backOnly: true, maxScalePercent: 150 },
   ],
-  layersPerSide: 2,
+  frontLayers: 2,
+  backLayers: 3,
+  // Per-plane minimum scale overrides, keyed by plane level (-3 = third plane behind the play plane).
+  // The extra far-back plane holds only big pieces: twice the normal minimum.
+  layerMinScalePercent: { "-3": 150 },
+  // Per-plane colour multiplier (1 = unchanged): the second and third planes behind render darker.
+  layerShade: { "-2": 0.78, "-3": 0.6 },
   // Wide enough that each plane reads as its own row on screen (perspective shifts rows up/down).
   layerSpacing: 170,
   horizontalPadding: 90,

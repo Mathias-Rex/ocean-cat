@@ -24,6 +24,24 @@ export function maxScalePercent(kind, inFront) {
   return Math.min(...limits);
 }
 
+/**
+ * All decoration planes (back ones first) with their z and minimum scale. There is never a plane at z = 0.
+ * @returns {{level: number, renderZ: number, minPercent: number}[]}
+ */
+export function decorationPlanes() {
+  const planes = [];
+  const add = (level) =>
+    planes.push({
+      level,
+      renderZ: level * DECORATION.layerSpacing,
+      minPercent: DECORATION.layerMinScalePercent[level] ?? DECORATION.minScalePercent,
+      shade: DECORATION.layerShade[level] ?? 1,
+    });
+  for (let level = 1; level <= DECORATION.backLayers; level += 1) add(-level);
+  for (let level = 1; level <= DECORATION.frontLayers; level += 1) add(level);
+  return planes;
+}
+
 export function pickKind(random, inFront) {
   const allowed = DECORATION.kinds.filter((entry) => !(inFront && entry.backOnly));
   const total = allowed.reduce((sum, entry) => sum + entry.weight, 0);
@@ -41,12 +59,12 @@ const FIT_ATTEMPTS = 6;
  * Picks a random decoration that fits into `space` px. Near the end of a segment a large pick may not fit,
  * so it retries a few times (smaller kinds fill the tail of the row) before giving up.
  */
-function pickFittingItem(random, inFront, space) {
+function pickFittingItem(random, inFront, space, minPercent = DECORATION.minScalePercent) {
   for (let attempt = 0; attempt < FIT_ATTEMPTS; attempt += 1) {
     const kind = pickKind(random, inFront);
-    const maxPercent = maxScalePercent(kind, inFront);
-    const scalePercent =
-      DECORATION.minScalePercent + random() ** DECORATION.scaleBias * (maxPercent - DECORATION.minScalePercent);
+    // A kind capped below the plane's minimum (the cliff) is used at its cap.
+    const maxPercent = Math.max(minPercent, maxScalePercent(kind, inFront));
+    const scalePercent = minPercent + random() ** DECORATION.scaleBias * (maxPercent - minPercent);
     const scale = scalePercent / 100;
     const halfWidth = footprintHalfWidth(kind, scale);
     if (halfWidth * 2 <= space) return { kind, scale, halfWidth };
@@ -55,8 +73,8 @@ function pickFittingItem(random, inFront, space) {
 }
 
 /**
- * Places seabed decorations in planes parallel to the play plane, never in it: `layersPerSide` planes in
- * front (z > 0, covering) and as many behind (z < 0), `layerSpacing` apart.
+ * Places seabed decorations in planes parallel to the play plane, never in it: `frontLayers` planes in
+ * front (z > 0, covering) and `backLayers` planes behind (z < 0), `layerSpacing` apart.
  *
  * Each row is packed from left to right inside every free segment: the next item starts after the previous
  * item's footprint plus a random gap in [rowGap, maxRowGap]. Neighbours in a row therefore never overlap,
@@ -68,19 +86,16 @@ function pickFittingItem(random, inFront, space) {
 export function layoutDecorations({ boatX, random = Math.random }) {
   const placements = [];
   const gapRange = DECORATION.maxRowGap - DECORATION.rowGap;
-  for (const side of [-1, 1]) {
-    for (let level = 1; level <= DECORATION.layersPerSide; level += 1) {
-      const renderZ = side * level * DECORATION.layerSpacing;
-      for (const segment of freeSegments(boatX)) {
-        // A random start offset keeps the rows of different planes from lining up.
-        let cursor = segment.start + random() * DECORATION.maxRowGap;
-        for (;;) {
-          const item = pickFittingItem(random, renderZ > 0, segment.end - cursor);
-          if (!item) break;
-          const x = cursor + item.halfWidth;
-          placements.push({ kind: item.kind, x, renderZ, scale: item.scale, rotationY: random() * Math.PI * 2 });
-          cursor = x + item.halfWidth + DECORATION.rowGap + random() * gapRange;
-        }
+  for (const { renderZ, minPercent, shade } of decorationPlanes()) {
+    for (const segment of freeSegments(boatX)) {
+      // A random start offset keeps the rows of different planes from lining up.
+      let cursor = segment.start + random() * DECORATION.maxRowGap;
+      for (;;) {
+        const item = pickFittingItem(random, renderZ > 0, segment.end - cursor, minPercent);
+        if (!item) break;
+        const x = cursor + item.halfWidth;
+        placements.push({ kind: item.kind, x, renderZ, scale: item.scale, rotationY: random() * Math.PI * 2, shade });
+        cursor = x + item.halfWidth + DECORATION.rowGap + random() * gapRange;
       }
     }
   }
