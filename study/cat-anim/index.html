@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#062331" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Úszó cica — animációs tanulmány</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Óceánmacska animációs tanulmány">
+          <span class="brand-mark" aria-hidden="true">≈</span>
+          <span>OCEÁNMACSKA <small>ANIMÁCIÓS TANULMÁNY</small></span>
+        </a>
+        <div class="live-status"><span class="status-dot"></span><span id="asset-status">3D jelenet indítása…</span></div>
+      </header>
+
+      <section class="stage" aria-label="Akváriumfejű cirmos macska úszó 3D bemutatója">
+        <canvas id="three-canvas" aria-label="Animált 3D macska"></canvas>
+        <div class="stage-vignette" aria-hidden="true"></div>
+        <div class="scene-label">
+          <span class="eyebrow">01 / NYÍLT VÍZ</span>
+          <h1>Úszik a<br /><em>kis felfedező.</em></h1>
+          <p>Négylábú evezés · lebegő farok · gömbakvárium</p>
+        </div>
+        <div class="depth-marker" aria-hidden="true">
+          <span>02 m</span><i></i><i></i><i></i><i></i><span>08 m</span>
+        </div>
+        <div class="stage-footnote"><span>HÚZD A FORGATÁSHOZ</span><span>•</span><span>GÖRGESS A KÖZELÍTÉSHEZ</span></div>
+      </section>
+
+      <section class="control-deck" aria-label="Animációs vezérlők">
+        <div class="character-card">
+          <div class="avatar" aria-hidden="true"><span>🐈</span></div>
+          <div><strong>Marmalade</strong><small>CIRMOS · 4 LÁBAS ÚSZÁS</small></div>
+        </div>
+        <div class="playback">
+          <button id="toggle-play" class="play-button is-playing" type="button" aria-label="Animáció szüneteltetése">
+            <span class="pause-icon" aria-hidden="true"></span>
+          </button>
+          <div class="playback-track"><span class="playback-fill"></span><span class="playback-thumb"></span></div>
+          <span class="loop-label"><span class="loop-icon" aria-hidden="true">↻</span> CIKLIKUS</span>
+        </div>
+        <label class="speed-control" for="speed">
+          <span>TEMPÓ</span>
+          <input id="speed" type="range" min="0.5" max="1.8" step="0.1" value="1" />
+          <output id="speed-value" for="speed">1.0×</output>
+        </label>
+      </section>
+
+      <footer class="footer">
+        <span>PHASER 3 <b>×</b> THREE.JS</span>
+        <span>BLENDER RIG · SWIM LOOP 1.0 S</span>
+        <span>STUDY / CAT-ANIM</span>
+      </footer>
+    </main>
+    <div id="phaser-runtime" aria-hidden="true"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
