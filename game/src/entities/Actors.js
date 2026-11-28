@@ -1,11 +1,18 @@
 import * as THREE from "three";
 import WorldEntity from "./WorldEntity.js";
 import SwimOrientation from "./SwimOrientation.js";
-import { BOAT, BUBBLES, DECORATION, ENEMY, PLAYER, WORLD } from "../config/tuning.js";
+import { BOAT, BUBBLES, DECORATION, ENEMY, MODEL_SPECS, PIXELS_PER_METER, PLAYER, WORLD } from "../config/tuning.js";
 import { createPickupDefinition } from "../state/items.js";
 import { TEXT } from "../i18n/index.js";
+import { seabedHeight } from "../world/OceanEnvironment.js";
 
 const copyHitbox = (box) => ({ ...box });
+const DECORATION_FALLBACK_COLORS = {
+  coralReef: 0xd45c74,
+  seabedRock: 0x716d62,
+  seabedStones: 0x8a8578,
+  seabedCliff: 0x5d5a52,
+};
 const horizontalHeading = (facingX) => (facingX < 0 ? Math.PI : 0);
 const clampX = (x) => THREE.MathUtils.clamp(x, WORLD.edgePadding, WORLD.width - WORLD.edgePadding);
 
@@ -18,20 +25,18 @@ export class EnvironmentEntity extends WorldEntity {
 
 export class SeabedDecorationEntity extends WorldEntity {
   constructor(scene, kind, x, renderZ, scale, rotationY) {
-    super(scene, `seabed-decoration-${kind}`, x, WORLD.seabedY + DECORATION.seabedOffsetY, {
+    // Stand on the dunes of this plane: the seabed is higher or lower than WORLD.seabedY away from z = 0.
+    const groundY = WORLD.seabedY - seabedHeight(x - WORLD.width / 2, renderZ);
+    super(scene, `seabed-decoration-${kind}`, x, groundY + DECORATION.seabedOffsetY, {
       renderZ,
       collisionEnabled: false,
       hitbox: null,
       group: "decoration",
     });
-    const isReef = kind === "coralReef";
-    scene.worldView.attachModelOrBox(
-      this,
-      kind,
-      isReef ? [264, 144, 168] : [145, 86, 103],
-      isReef ? 0xd45c74 : 0x716d62,
-      { scale },
-    );
+    // Placeholder box (used only if the model failed to load) sized like the real model.
+    const size = MODEL_SPECS[kind].meters * PIXELS_PER_METER * scale;
+    const color = DECORATION_FALLBACK_COLORS[kind] ?? 0x716d62;
+    scene.worldView.attachModelOrBox(this, kind, [size, size * 0.6, size * 0.7], color, { scale });
     this.visual.rotation.y = rotationY;
     this.opacity = 1;
     // Decorations in front of the play plane cover it; they fade when something playable is behind them.
@@ -44,6 +49,8 @@ export class SeabedDecorationEntity extends WorldEntity {
     const size = new THREE.Box3().setFromObject(this.visual).getSize(new THREE.Vector3());
     this.halfWidth = size.x / 2;
     this.halfHeight = size.y / 2;
+    // The pivot is the model's base, so the visual centre is half a height above the entity's y.
+    this.centerOffsetY = -this.halfHeight;
     // A plane closer to the camera is magnified around the screen centre.
     const distance = scene.worldView.camera.position.z;
     this.projection = distance / (distance - this.renderZ);
@@ -61,7 +68,7 @@ export class SeabedDecorationEntity extends WorldEntity {
     const scene = this.scene;
     const p = this.projection;
     const screenX = scene.cameraX + (this.x - scene.cameraX) * p;
-    const screenY = scene.cameraY + (this.y - scene.cameraY) * p;
+    const screenY = scene.cameraY + (this.y + this.centerOffsetY - scene.cameraY) * p;
     return targets.some((target) => {
       if (!target?.active || target.destroyed) return false;
       const reach = target.hitbox
@@ -131,6 +138,7 @@ export class PlayerEntity extends WorldEntity {
     this.aimOffset = 0;
     this.pickupTarget = null;
     this.pickupMs = 0;
+    this.collectLocked = false;
     this.harpoonCooldown = 0;
     this.invulnerableMs = 0;
     this.autoSurface = false;
@@ -158,11 +166,14 @@ export class PlayerEntity extends WorldEntity {
     );
 
     const collecting = input.collect;
-    if (collecting && this.pickupTarget) {
+    // After a pickup, E must be released before the next item can be collected (spec/szemet.md).
+    if (!collecting) this.collectLocked = false;
+    if (collecting && this.pickupTarget && !this.collectLocked) {
       this.pickupMs += deltaMs;
       scene.ui.setPickupProgress(this.pickupMs / PLAYER.pickupHoldMs, this.pickupTarget.definition.name);
       if (this.pickupMs >= PLAYER.pickupHoldMs) this.collectPickup();
-    } else if (!collecting) {
+    } else {
+      // Not collecting, no target, or waiting for E to be released: the progress popup is hidden.
       this.pickupMs = 0;
       scene.ui.setPickupProgress(0, "");
     }
@@ -229,6 +240,9 @@ export class PlayerEntity extends WorldEntity {
     this.scene.collect(pickup);
     this.pickupMs = 0;
     this.pickupTarget = null;
+    this.collectLocked = true;
+    // The popup disappears right away when the pickup succeeds, even while E is still held.
+    this.scene.ui.setPickupProgress(0, "");
   }
 
   fireHarpoon() {

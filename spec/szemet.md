@@ -17,7 +17,7 @@ A halászháló egy tárgynak és egy kapacitásegységnek számít. Ha a háló
 
 ## Begyűjtés
 
-A tárgyak külön-külön vehetők fel: minden egyes tárgynál külön el kell indítani és be kell fejezni az `E` gomb 2 másodperces nyomva tartását. A macskának a tárgy közelében kell lennie. Amíg az `E` gomb nyomva van, a macska nem mozoghat. Ha a játékos elengedi az `E` gombot a 2 másodperc letelte előtt, a begyűjtési időzítő nullázódik; újabb nyomva tartáskor elölről indul. A tárgy felvétele után a következő tárgyhoz új `E`-nyomva-tartás szükséges.
+A tárgyak külön-külön vehetők fel: minden egyes tárgynál külön el kell indítani és be kell fejezni az `E` gomb 2 másodperces nyomva tartását. A macskának a tárgy közelében kell lennie. Amíg az `E` gomb nyomva van, a macska nem mozoghat. Ha a játékos elengedi az `E` gombot a 2 másodperc letelte előtt, a begyűjtési időzítő nullázódik; újabb nyomva tartáskor elölről indul. A tárgy felvétele után a töltésjelző azonnal eltűnik, és a következő tárgyhoz az `E` elengedése és új nyomva tartása szükséges.
 
 A felvett tárgy hozzáadódik az aktuális merülés zsákmányához, a teherbírás fogy, és a tárgy eltűnik a területről. A játékos csak a hajónál kapja meg az összes zsákmány pénzértékét. Ha a merülés életvesztés miatt ér véget, az aktuális merülés zsákmánya elvész.
 

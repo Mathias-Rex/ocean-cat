@@ -34,6 +34,9 @@ Ez a mappa az architekturális review (`review/game-architecture-review.md`) ut�
 | 14 | [14-tooling-lint-format-test.md](14-tooling-lint-format-test.md) | ESLint, Prettier, Vitest |
 | 15 | [15-remaining-work.md](15-remaining-work.md) | **Ami még hátravan**, megvalósítási tervvel és kódmintákkal |
 | 16 | [16-pause-resume-fix.md](16-pause-resume-fix.md) | Javítás: a „Folytatás” nem zárta be a szünetpanelt |
+| 17 | [17-dense-decorations-and-baked-models.md](17-dense-decorations-and-baked-models.md) | Sűrű dekoráció (kavics, sziklafal), statikus modellek egy mesh-be sütve |
+| 18 | [18-pickup-progress-popup.md](18-pickup-progress-popup.md) | A felvételi számláló sikeres felvétel után eltűnik |
+| 19 | [19-decoration-grounding-layers-scale.md](19-decoration-grounding-layers-scale.md) | Dekoráció a talajon, jól elkülönülő 2-2 sík, 75–300%-os méret |
 
 ## Architektúra egy képben
 

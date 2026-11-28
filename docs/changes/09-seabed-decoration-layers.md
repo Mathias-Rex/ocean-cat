@@ -1,5 +1,7 @@
 # 09 – Tengerfenéki dekoráció: síkok, átfedésmentes elhelyezés, halványítás
 
+> **Frissítés:** a sávos elhelyezést balról jobbra pakolás váltotta, két új modellel (kavics, sziklafal) és súlyozott választással; az `itemsPerLayer` megszűnt. Részletek: [17](17-dense-decorations-and-baked-models.md). Az alábbi sávos kód a korábbi állapotot mutatja.
+
 ## Követelmény
 
 - A játéksíkban (z = 0) nincs dekoráció.

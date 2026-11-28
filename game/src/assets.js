@@ -11,6 +11,8 @@ import phoneUrl from "../../assets/trash-phone.glb?url";
 import laptopUrl from "../../assets/trash-laptop.glb?url";
 import seabedRockUrl from "../../assets/seabed-rock.glb?url";
 import coralReefUrl from "../../assets/coral-reef.glb?url";
+import seabedStonesUrl from "../../assets/seabed-stones.glb?url";
+import seabedCliffUrl from "../../assets/seabed-cliff.glb?url";
 import harpoonUrl from "../../assets/harpoon.glb?url";
 import harpoonSpearUrl from "../../assets/harpoon-spear.glb?url";
 import gameplayMusicUrl from "../../music/gameplay.mp3?url";
@@ -30,6 +32,8 @@ export const MODEL_URLS = Object.freeze({
   laptop: laptopUrl,
   seabedRock: seabedRockUrl,
   coralReef: coralReefUrl,
+  seabedStones: seabedStonesUrl,
+  seabedCliff: seabedCliffUrl,
   harpoon: harpoonUrl,
   harpoonSpear: harpoonSpearUrl,
 });

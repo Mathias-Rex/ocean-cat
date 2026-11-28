@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { BOAT, DECORATION } from "../src/config/tuning.js";
-import { footprintHalfWidth, freeSegments, layoutDecorations } from "../src/world/decorationLayout.js";
+import {
+  footprintHalfWidth,
+  freeSegments,
+  layoutDecorations,
+  maxScalePercent,
+  pickKind,
+} from "../src/world/decorationLayout.js";
 import SwimOrientation from "../src/entities/SwimOrientation.js";
 
 // Deterministic pseudo-random sequence so failures are reproducible.
@@ -14,20 +20,31 @@ function seededRandom(seed) {
 
 describe("layoutDecorations", () => {
   for (const seed of [1, 7, 42, 1234, 99999]) {
-    it(`keeps rows apart and the play plane empty (seed ${seed})`, () => {
+    it(`packs dense, non-overlapping rows outside the play plane (seed ${seed})`, () => {
       const placements = layoutDecorations({ boatX: BOAT.x, random: seededRandom(seed) });
       const rows = Map.groupBy(placements, (placement) => placement.renderZ);
       const expectedPlanes = [-2, -1, 1, 2].map((level) => level * DECORATION.layerSpacing);
       expect([...rows.keys()].sort((a, b) => a - b)).toEqual(expectedPlanes);
-      for (const row of rows.values()) {
-        expect(row).toHaveLength(DECORATION.itemsPerLayer);
+      const segments = freeSegments(BOAT.x);
+      for (const [renderZ, row] of rows) {
+        // Dense: far more than the former 4 items per row.
+        expect(row.length).toBeGreaterThanOrEqual(10);
+        if (renderZ > 0) expect(row.some((placement) => placement.kind === "seabedCliff")).toBe(false);
         const sorted = [...row].sort((a, b) => a.x - b.x);
         for (let i = 1; i < sorted.length; i += 1) {
           const gap = sorted[i].x - sorted[i - 1].x;
           const needed =
             footprintHalfWidth(sorted[i].kind, sorted[i].scale) +
-            footprintHalfWidth(sorted[i - 1].kind, sorted[i - 1].scale);
-          expect(gap).toBeGreaterThanOrEqual(needed);
+            footprintHalfWidth(sorted[i - 1].kind, sorted[i - 1].scale) +
+            DECORATION.rowGap;
+          expect(gap).toBeGreaterThanOrEqual(needed - 1e-9);
+        }
+        for (const placement of row) {
+          const half = footprintHalfWidth(placement.kind, placement.scale);
+          const inside = segments.some(
+            (segment) => placement.x - half >= segment.start && placement.x + half <= segment.end,
+          );
+          expect(inside).toBe(true);
         }
       }
     });
@@ -39,6 +56,15 @@ describe("layoutDecorations", () => {
       expect(Math.abs(placement.x - BOAT.x)).toBeGreaterThanOrEqual(DECORATION.boatClearance);
     }
     expect(freeSegments(BOAT.x)).toHaveLength(2);
+  });
+
+  it("picks kinds by weight and keeps cliffs out of the front planes", () => {
+    const random = seededRandom(5);
+    const front = new Set(Array.from({ length: 500 }, () => pickKind(random, true)));
+    const back = new Set(Array.from({ length: 500 }, () => pickKind(random, false)));
+    expect(front.has("seabedCliff")).toBe(false);
+    expect(back.has("seabedCliff")).toBe(true);
+    expect(back.has("seabedStones")).toBe(true);
   });
 });
 
@@ -60,5 +86,26 @@ describe("SwimOrientation", () => {
     const orientation = new SwimOrientation();
     orientation.snap(Math.PI);
     expect(orientation.roll).toBeCloseTo(Math.PI);
+  });
+});
+
+describe("decoration scale limits", () => {
+  it("keeps the global maximum behind, caps front planes and cliffs", () => {
+    expect(maxScalePercent("seabedRock", false)).toBe(DECORATION.maxScalePercent);
+    expect(maxScalePercent("seabedRock", true)).toBe(DECORATION.frontMaxScalePercent);
+    expect(maxScalePercent("seabedCliff", false)).toBe(150);
+  });
+
+  it("never exceeds the limits in a generated layout", () => {
+    let value = 11;
+    const random = () => {
+      value = (value * 16807) % 2147483647;
+      return (value - 1) / 2147483646;
+    };
+    for (const placement of layoutDecorations({ boatX: BOAT.x, random })) {
+      const limit = maxScalePercent(placement.kind, placement.renderZ > 0) / 100;
+      expect(placement.scale).toBeGreaterThanOrEqual(DECORATION.minScalePercent / 100 - 1e-9);
+      expect(placement.scale).toBeLessThanOrEqual(limit + 1e-9);
+    }
   });
 });

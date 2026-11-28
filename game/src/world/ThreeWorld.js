@@ -11,24 +11,89 @@ function measure(size, axis) {
   return axis === "longest" ? Math.max(size.x, size.y, size.z) : size[axis];
 }
 
+/** Plain, untextured, opaque standard materials differ only in colour, so they can be baked into vertices. */
+function isBakeable(material) {
+  return (
+    material?.isMeshStandardMaterial &&
+    !material.map &&
+    !material.normalMap &&
+    !material.roughnessMap &&
+    !material.metalnessMap &&
+    !material.emissiveMap &&
+    !material.alphaMap &&
+    !material.transparent &&
+    !material.vertexColors
+  );
+}
+
 /**
- * Static models arrive as hundreds of small meshes (the ship alone has ~500). Merging them per material
- * keeps the draw-call count low; animated or skinned models keep their node hierarchy.
+ * Bakes every mesh's material colour into a `color` vertex attribute and merges the whole model into one
+ * mesh with one shared material: a single draw call per model copy. Roughness and metalness are averaged.
+ */
+function bakeToSingleMesh(meshes) {
+  const geometries = [];
+  let roughness = 0;
+  let metalness = 0;
+  let doubleSided = false;
+  for (const mesh of meshes) {
+    let geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+    if (geometry.index) geometry = geometry.toNonIndexed();
+    if (!geometry.attributes.normal) geometry.computeVertexNormals();
+    // Keep only what an untextured material needs, so all parts share the same attribute set.
+    for (const name of Object.keys(geometry.attributes)) {
+      if (name !== "position" && name !== "normal") geometry.deleteAttribute(name);
+    }
+    const { r, g, b } = mesh.material.color; // linear colour, matches how vertex colours are read
+    const colors = new Float32Array(geometry.attributes.position.count * 3);
+    for (let i = 0; i < colors.length; i += 3) colors.set([r, g, b], i);
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    geometries.push(geometry);
+    roughness += mesh.material.roughness;
+    metalness += mesh.material.metalness;
+    doubleSided ||= mesh.material.side === THREE.DoubleSide;
+  }
+  const geometry = mergeGeometries(geometries, false);
+  for (const part of geometries) part.dispose();
+  if (!geometry) return null;
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: roughness / meshes.length,
+    metalness: metalness / meshes.length,
+    side: doubleSided ? THREE.DoubleSide : THREE.FrontSide,
+  });
+  material.userData.baked = true;
+  return new THREE.Mesh(geometry, material);
+}
+
+/**
+ * Static models arrive as many small meshes (the ship alone has ~500). Untextured models are baked into a
+ * single mesh (see bakeToSingleMesh); otherwise meshes are merged per material. Animated or skinned models
+ * keep their node hierarchy and are not passed here.
  */
 function mergeStaticModel(source) {
   source.updateMatrixWorld(true);
-  const groups = new Map();
+  const meshes = [];
   source.traverse((child) => {
-    if (!child.isMesh || Array.isArray(child.material)) return;
+    if (child.isMesh && !Array.isArray(child.material)) meshes.push(child);
+  });
+  const merged = new THREE.Group();
+  merged.name = `${source.name || "model"}-merged`;
+  if (meshes.length && meshes.every((mesh) => isBakeable(mesh.material))) {
+    const baked = bakeToSingleMesh(meshes);
+    if (baked) {
+      merged.add(baked);
+      return merged;
+    }
+  }
+  const groups = new Map();
+  for (const child of meshes) {
     let geometry = child.geometry.clone().applyMatrix4(child.matrixWorld);
     if (geometry.index) geometry = geometry.toNonIndexed();
     const signature = Object.keys(geometry.attributes).sort().join(",");
     const key = `${child.material.uuid}|${signature}`;
     if (!groups.has(key)) groups.set(key, { material: child.material, geometries: [] });
     groups.get(key).geometries.push(geometry);
-  });
-  const merged = new THREE.Group();
-  merged.name = `${source.name || "model"}-merged`;
+  }
   for (const { material, geometries } of groups.values()) {
     const geometry = mergeGeometries(geometries, false);
     for (const part of geometries) part.dispose();
@@ -288,7 +353,12 @@ export default class ThreeWorld {
     this.environment.destroy();
     // Merged sources own their geometry; original glTF scenes are shared across runs and stay intact.
     for (const [key, source] of this.sources) {
-      if (source && source !== this.models[key]?.scene) source.traverse((child) => child.geometry?.dispose());
+      if (source && source !== this.models[key]?.scene) {
+        source.traverse((child) => {
+          child.geometry?.dispose();
+          if (child.material?.userData.baked) child.material.dispose();
+        });
+      }
     }
     this.sources.clear();
     this.entities.clear();

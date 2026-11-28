@@ -32,8 +32,11 @@ export const MODEL_SPECS = Object.freeze({
   laptop: { meters: 0.363, axis: "longest" },
   harpoon: { meters: 0.363, axis: "longest" },
   harpoonSpear: { meters: 0.341, axis: "longest" },
-  seabedRock: { meters: 1.21, axis: "longest" },
-  coralReef: { meters: 2.2, axis: "longest" },
+  // Decorations stand on the seabed: the bottom of their bounds is the pivot.
+  seabedRock: { meters: 1.21, axis: "longest", anchor: "bottom" },
+  coralReef: { meters: 2.2, axis: "longest", anchor: "bottom" },
+  seabedStones: { meters: 0.495, axis: "longest", anchor: "bottom" },
+  seabedCliff: { meters: 2.2, axis: "longest", anchor: "bottom" },
 });
 
 // Swimmers turn toward their heading around the screen normal and roll around their long axis to keep the belly down.
@@ -151,20 +154,34 @@ export const DEBUG = Object.freeze({
 // Seabed decorations sit in planes parallel to the play plane, never in it: `layersPerSide` planes in
 // front of it (they cover) and as many behind it, `layerSpacing` apart along Z.
 export const DECORATION = Object.freeze({
-  kinds: ["seabedRock", "coralReef"],
+  // Weighted pick per item. `backOnly` kinds (tall cliffs) never stand in the covering front planes.
+  kinds: [
+    { kind: "seabedStones", weight: 4 },
+    { kind: "seabedRock", weight: 3 },
+    { kind: "coralReef", weight: 2 },
+    // The cliff is already a 2.2 m tower; at 300% it would outgrow the whole water column.
+    { kind: "seabedCliff", weight: 1, backOnly: true, maxScalePercent: 150 },
+  ],
   layersPerSide: 2,
-  layerSpacing: 110,
-  itemsPerLayer: 4,
+  // Wide enough that each plane reads as its own row on screen (perspective shifts rows up/down).
+  layerSpacing: 170,
   horizontalPadding: 90,
   // No decorations within this distance of the boat's x (spec: free space around the boat).
   boatClearance: 320,
-  // Minimum free gap between neighbours of the same row, in px.
-  rowGap: 40,
-  // Footprint allowance for the random rotation around the vertical axis.
-  footprintFactor: 1.2,
-  seabedOffsetY: 0,
+  // Items are packed left to right; the free gap between neighbours is random in [rowGap, maxRowGap] px.
+  rowGap: 4,
+  maxRowGap: 30,
+  // Share of a decoration's size that neighbours in the same row must keep clear. Below 1 lets the edges
+  // of neighbours touch or tuck in (natural clusters) while their centres stay well apart.
+  footprintFactor: 0.75,
+  // Sink the base slightly into the sand so no gap shows on dune slopes (px, positive = down).
+  seabedOffsetY: 8,
   minScalePercent: 75,
-  maxScalePercent: 150,
+  maxScalePercent: 300,
+  // Front planes are magnified by perspective and cover the play plane, so their pieces stay smaller.
+  frontMaxScalePercent: 180,
+  // Scale = min + (max - min) * random^scaleBias: >1 favours smaller pieces, so big ones stay occasional.
+  scaleBias: 2,
   // Covering decorations fade so they never hide the cat, enemies or trash (spec/environment.md).
   coverOpacity: 0.3,
   coverFadeRate: 4,
@@ -174,7 +191,7 @@ export const DECORATION = Object.freeze({
 export const ENVIRONMENT = Object.freeze({
   cameraDistance: 1400,
   backExtent: 3200,
-  seabedFrontExtent: 320,
+  seabedFrontExtent: 560,
   skyDistance: 3300,
   shallowWater: 0x1a87a6,
   deepWater: 0x031b29,

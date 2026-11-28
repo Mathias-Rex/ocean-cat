@@ -10,8 +10,11 @@ function smoothstep(edge0, edge1, value) {
   return t * t * (3 - 2 * t);
 }
 
-// Deterministic rolling dunes; flat right at the play plane so seabed decorations stay seated.
-function seabedHeight(x, z) {
+/**
+ * Height of the seabed above `WORLD.seabedY` (Three.js units, up is positive) at Three.js x and plane z.
+ * Deterministic rolling dunes, flat at the play plane; decorations use it to stand on the dunes.
+ */
+export function seabedHeight(x, z) {
   const farness = smoothstep(40, 700, -z);
   const dunes =
     Math.sin(x * 0.006 + z * 0.004) * 0.55 +
