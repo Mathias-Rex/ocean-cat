@@ -1,8 +1,10 @@
 # Óceánmacska – részletes megvalósítási terv
 
-**Állapot:** terv, megvalósítás még nem kezdődött  
+**Állapot:** első játszható produkciós verzió elkészült; build és böngészős ellenőrzés a helyi Node.js hiánya miatt még nem történt  
 **Dátum:** 2026-11-28  
 **Forrás:** a `spec/` dokumentumai és a jelenlegi `assets/`, `music/`, `study/` tartalma
+
+> Megvalósítási jegyzet (2026-11-28): az első játszható változat elkészült a `game/` alatt. A specifikáció jelenlegi hiánya miatt egyetlen, hat tárgyból álló, 3×2 képernyős kezdőterület készült; a további területek és tartalomszámok a konfigurációban bővíthetők. A helyi környezetben nincs Node.js/npm, ezért buildet és böngészős futtatást nem lehetett ellenőrizni.
 
 ## 1. Cél és hatókör
 

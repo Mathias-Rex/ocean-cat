@@ -3,3 +3,11 @@
 The production Phaser and Three.js game is developed in this directory. The GitHub Pages workflow expects a `package.json` with a `build` script here; the build must produce this directory's `dist/` output. Vite's base path is supplied by the deployment workflow for GitHub Pages.
 
 Use [`../study/`](../study/) for prototypes and technical investigations. Reuse study work selectively when implementing production features; keep the studies intact as references.
+
+## Current playable slice
+
+The first production slice implements one continuous 3-by-2-screen ocean area. The swimmer cat, boat, trash, sharks, sea urchins, spear shots, bubbles, and environment are represented by Phaser GameObjects; Three.js renders their models and the shared world. The area has six collectible objects and ends after the player sells all collected trash at the boat. This content is a compact starting area because the specification does not yet define multiple area layouts or per-area trash counts.
+
+Start from the main menu. Use arrows or WASD to swim, hold E for two seconds beside an item, and press Space to fire after buying the spear. The boat opens the shop and pauses the world while oxygen refills. Press F2 to display circle and ellipse collision outlines. Missing bag and phone models use cuboids; the test diver-cat model is not loaded.
+
+The project uses Phaser 3.90, Three.js 0.179, and Vite 6.4. Run `npm install` and `npm run dev` from this directory with Node.js installed. The build command is `npm run build`; Vite accepts the Pages base path passed by the deployment workflow.

@@ -1,0 +1,51 @@
+import { DIFFICULTIES, INITIAL_AREA, OXYGEN, PLAYER } from "../config/tuning.js";
+
+export default class RunState {
+  constructor({ difficulty = "easy", controls = "arrows" } = {}) {
+    this.difficulty = DIFFICULTIES[difficulty] ? difficulty : "easy";
+    this.controls = controls === "wasd" ? "wasd" : "arrows";
+    this.areaIndex = 0;
+    this.area = structuredClone(INITIAL_AREA);
+    this.coins = 0;
+    this.lives = PLAYER.startLives;
+    this.upgrades = {
+      extraLife: 0,
+      fins: 0,
+      harpoon: 0,
+      capacity: 0,
+      oxygen: 0,
+    };
+    this.cargo = [];
+    this.delivered = new Set();
+    this.oxygen = 1;
+    this.oxygenDamageMs = 0;
+    this.refillProgress = 0;
+    this.isDead = false;
+    this.isWon = false;
+    this.elapsedSeconds = 0;
+  }
+
+  get capacity() {
+    return PLAYER.baseCapacity * 2 ** this.upgrades.capacity;
+  }
+
+  get oxygenCapacityMultiplier() {
+    return 1 + (this.upgrades.oxygen * OXYGEN.upgradePercent) / 100;
+  }
+
+  get pendingValue() {
+    return this.cargo.reduce((sum, item) => sum + item.value, 0);
+  }
+
+  get cleanedCount() {
+    return this.delivered.size;
+  }
+
+  get totalTrash() {
+    return this.area.collectibles.length;
+  }
+
+  get cleanPercent() {
+    return this.totalTrash === 0 ? 100 : Math.round((this.cleanedCount / this.totalTrash) * 100);
+  }
+}

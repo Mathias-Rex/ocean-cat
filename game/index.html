@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#082b39" />
+    <meta name="description" content="Merülj le, gyűjtsd össze az óceán szemetét, és térj vissza a hajóra." />
+    <title>Óceánmacska</title>
+  </head>
+  <body>
+    <main id="game-shell">
+      <section id="game-stage" aria-label="Óceánmacska játéktér">
+        <canvas id="world-canvas" aria-label="A 2D óceáni játéktér 3D modellekkel"></canvas>
+        <div id="ui-root"></div>
+        <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
+      </section>
+    </main>
+    <div id="phaser-runtime" aria-hidden="true"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+import oceanLinerUrl from "../../assets/ocean-liner.glb?url";
+import swimmingCatUrl from "../../study/cat-anim/cat-swim-rigged.glb?url";
+import sharkUrl from "../../assets/reef-shark.glb?url";
+import seaUrchinUrl from "../../assets/sea-urchin.glb?url";
+import bottleUrl from "../../assets/trash-bottle.glb?url";
+import canUrl from "../../assets/trash-can.glb?url";
+import netUrl from "../../assets/trash-net.glb?url";
+import laptopUrl from "../../assets/trash-laptop.glb?url";
+import gameplayMusicUrl from "../../music/gameplay.mp3?url";
+import menuMusicUrl from "../../music/menu.mp3?url";
+import gameOverMusicUrl from "../../music/game-over.mp3?url";
+
+export const MODEL_URLS = Object.freeze({
+  ship: oceanLinerUrl,
+  cat: swimmingCatUrl,
+  shark: sharkUrl,
+  urchin: seaUrchinUrl,
+  bottle: bottleUrl,
+  can: canUrl,
+  net: netUrl,
+  laptop: laptopUrl,
+});
+
+export const MUSIC_URLS = Object.freeze({
+  gameplay: gameplayMusicUrl,
+  menu: menuMusicUrl,
+  gameOver: gameOverMusicUrl,
+});
