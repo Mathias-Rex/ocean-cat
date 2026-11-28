@@ -34,6 +34,8 @@ Ha a macska élete nullára csökken, a játékmenet megszakad, az aktuális zs�
 ## Elfogadási feltételek
 
 - A játékos egy folyamatos játékmenetben el tud indulni a hajóról, szemetet gyűjteni, majd visszatérni a hajóra.
+- A játék minden játékeleme egy közös 2D síkban van; ütközésvizsgálat kizárólag ebben a síkban, kör- és ellipszishitboxokkal történik.
+- Az `F2` be- és kikapcsolja az összes aktív hitbox debug-megjelenítését.
 - A hajó adásvételi menüjének megjelenése szünetelteti a játékmenetet; bezárásakor ugyanaz a játékmenet folytatódik.
 - A begyűjtött zsákmány a hajó adásvételi pontján adható el.
 - A mélyebbre merülés nagyobb értékű zsákmányhoz és több veszélyhez vezet.

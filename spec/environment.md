@@ -6,6 +6,12 @@ Egy terület három képernyő széles és két képernyő magas: a kezdő képe
 
 A szemét és az ellenségek a teljes területen helyezkednek el. A mélyebb zónában arányaiban értékesebb szemét található; az ellenségek teljes számát és Y-koordinátától függő eloszlását az `enemy.md` írja le. Az egyes szeméttárgyak darabszámát a `szemet.md` határozza meg.
 
+## 2D játéktér és ütközések
+
+A játék 2D: minden játékobjektum ugyanazon a síkon helyezkedik el és az X/Y koordináták mentén mozog. A 3D modellek mélysége csak látványbeli; a Z tengelyen nincs mozgás vagy ütközésvizsgálat. Az ütközésvizsgálat kizárólag a játéktéri síkban, egyszerű kör- és ellipszishitboxokkal történik. Minden hitbox az objektum Phaser-objektumához tartozik, és a modell látványától függetlenül állítható.
+
+Az `F2` billentyű kapcsolja a debug hitboxnézetet. Bekapcsolva a képernyőn a körök és ellipszisek körvonalai láthatók, kameragörgetés közben az objektumokkal együtt mozogva. Alapállapotban a hitboxok rejtve vannak.
+
 ## Vizuális viselkedés
 
 - A hajó finoman lebeg a hullámzó vízfelszínen.
