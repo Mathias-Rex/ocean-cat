@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#082b39" />
+    <meta name="description" content="Az Óceánmacska összes modellje: nézd meg őket 3D-ben, méretekkel és adatokkal." />
+    <title>Wiki — Óceánmacska</title>
+  </head>
+  <body class="wiki">
+    <header class="wiki-top">
+      <a class="wiki-back" href="./">← Vissza a játékhoz</a>
+      <div class="wiki-title">
+        <span class="eyebrow">ÓCEÁNMACSKA · WIKI</span>
+        <h1>Minden modell, <span>egy helyen.</span></h1>
+      </div>
+    </header>
+
+    <main class="wiki-main">
+      <nav class="wiki-list-panel" aria-label="Modellek listája">
+        <div id="wiki-list"></div>
+      </nav>
+
+      <section class="wiki-stage" aria-label="Kiválasztott modell 3D nézete">
+        <canvas id="wiki-canvas" aria-label="Forgatható 3D modell"></canvas>
+        <p id="wiki-status" class="wiki-status" role="status">3D nézet indítása…</p>
+        <div class="wiki-tools">
+          <button id="wiki-turntable" class="chip is-on" type="button" aria-pressed="true">Forgóasztal</button>
+          <button id="wiki-grid" class="chip is-on" type="button" aria-pressed="true">Rács</button>
+          <button id="wiki-cat" class="chip" type="button" aria-pressed="false">Macska-lépték</button>
+          <button id="wiki-wire" class="chip" type="button" aria-pressed="false">Drótváz</button>
+          <button id="wiki-pause" class="chip is-on" type="button" aria-pressed="true">Animáció</button>
+          <button id="wiki-reset" class="chip ghost" type="button">Nézet visszaállítása</button>
+        </div>
+      </section>
+
+      <aside class="wiki-info" aria-label="Modell adatai">
+        <span id="wiki-category" class="wiki-badge"></span>
+        <h2 id="wiki-name"></h2>
+        <p id="wiki-note"></p>
+        <dl>
+          <div><dt>MÉRET</dt><dd id="wiki-size">—</dd></div>
+          <div><dt>MACSKÁHOZ</dt><dd id="wiki-scale">—</dd></div>
+          <div><dt>DOBOZ (X × Y × Z)</dt><dd id="wiki-dims">—</dd></div>
+          <div><dt>ÉRTÉK / ÁR</dt><dd id="wiki-value">—</dd></div>
+          <div><dt>HÁROMSZÖG</dt><dd id="wiki-tris">—</dd></div>
+        </dl>
+        <label id="wiki-clip-field" class="wiki-field" for="wiki-clip" hidden>ANIMÁCIÓ <select id="wiki-clip"></select></label>
+        <p class="wiki-hint">Húzd a forgatáshoz, görgess a közelítéshez.</p>
+      </aside>
+    </main>
+    <script type="module" src="/src/wiki/wiki.js"></script>
+  </body>
+</html>

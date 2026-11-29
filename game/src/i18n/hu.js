@@ -22,6 +22,7 @@ export const hu = Object.freeze({
     start: "Új játék →",
     guide: "Rövid útmutató",
     settings: "Beállítások",
+    wiki: "Wiki",
     missingModels: (list) => `Nem betölthető modellek (helyettesítő doboz): ${list}`,
     hint: (holdSeconds, debugKey) =>
       `E · TARTSD ${holdSeconds} MÁSODPERCIG A SZEMÉT FELVÉTELÉHEZ · ${debugKey} DEBUG (HITBOX + ÖRÖK O2/HP)`,

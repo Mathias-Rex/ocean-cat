@@ -156,7 +156,7 @@ export default class GameUi {
     const card = this.dialog(
       "menu-heading",
       "menu-card",
-      `<h2 id="menu-heading" class="visually-hidden">${TEXT.brand.name}</h2>${this.difficultySelect(settings)}${this.controlsChoice(settings)}${missing}<button class="primary-button" data-action="start-run" data-autofocus>${TEXT.menu.start}</button><div class="menu-actions"><button class="text-button" data-action="open-guide">${TEXT.menu.guide}</button><button class="text-button" data-action="open-settings">${TEXT.menu.settings}</button></div>`,
+      `<h2 id="menu-heading" class="visually-hidden">${TEXT.brand.name}</h2>${this.difficultySelect(settings)}${this.controlsChoice(settings)}${missing}<button class="primary-button" data-action="start-run" data-autofocus>${TEXT.menu.start}</button><div class="menu-actions"><button class="text-button" data-action="open-guide">${TEXT.menu.guide}</button><button class="text-button" data-action="open-settings">${TEXT.menu.settings}</button><a class="text-button" href="./wiki.html">${TEXT.menu.wiki}</a></div>`,
     );
     this.render(
       "menu",

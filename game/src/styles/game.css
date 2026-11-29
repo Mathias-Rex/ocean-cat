@@ -185,6 +185,13 @@ button:disabled {
   color: #a7e8e0;
   padding: 10px;
 }
+a.text-button {
+  font-weight: 500;
+  text-decoration: none;
+}
+a.text-button:hover {
+  color: #d6fff8;
+}
 .menu-hint {
   position: absolute;
   bottom: 18px;

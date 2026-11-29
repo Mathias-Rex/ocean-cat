@@ -41,6 +41,7 @@ Ez a mappa az architekturális review (`review/game-architecture-review.md`) ut�
 | 22 | [22-dock-panel-compact.md](22-dock-panel-compact.md) | Javítás: a kereskedési menü görgetés nélkül, kisebb margókkal |
 | 23 | [23-menu-live-ocean.md](23-menu-live-ocean.md) | Élő tenger a főmenü mögött (hajó, cápák, macska nélkül); új játékkor minden újonnan jön létre |
 | 24 | [24-guide-modal-compact.md](24-guide-modal-compact.md) | Javítás: a rövid útmutató szélesebb, kéthasábos, görgetés nélkül |
+| 25 | [25-wiki-page.md](25-wiki-page.md) | Wiki oldal (`wiki.html`): az összes játékmodell 3D-ben, többoldalas Vite build, menü-link, stílusos scrollbar |
 
 ## Architektúra egy képben
 
