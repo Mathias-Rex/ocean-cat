@@ -33,6 +33,7 @@ The planned experience includes a menu scene, game scene, pause menu, and settin
 
 - Store game assets under `assets/`. 3D models, textures, and animation deliverables belong there in a sensible subdirectory once the project layout is established.
 - Store scripts used with Blender MCP under `assets/scripts/`. Keep scripts reproducible and document required inputs, outputs, and Blender/MCP assumptions when they are not obvious.
+- **Mandatory:** when creating or modifying models with Blender MCP, you must use the Blender skills (`blender-*`) installed in `.github/skills/`. Start with `.github/skills/blender-core/SKILL.md`, which routes to the specialized skills, and read the `SKILL.md` of every skill relevant to the task (for example `blender-hardsurface-modeling`, `blender-pbr-materials`, `blender-export-pipelines`). Run `blender-asset-qa` before calling any modeling or export task done.
 - Treat Blender MCP as an asset-production tool. Do not make the deployed browser game depend on a running Blender process or MCP server.
 - Prefer browser-ready exported formats for runtime assets (for example, glTF/GLB for 3D content). Keep source files when useful and practical; avoid committing temporary exports or caches.
 - Keep music and sound effects in the asset tree, load them through the game rather than hard-coding machine-specific paths, and respect browser audio activation restrictions. Provide distinct controls for music and effects if the specification calls for them.

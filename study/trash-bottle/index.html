@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#062331" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Műanyag palack — asset-tanulmány</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Óceánmacska asset-tanulmány: Műanyag palack">
+          <span class="brand-mark" aria-hidden="true">♻</span>
+          <span>OCEÁNMACSKA <small>ASSET-TANULMÁNY / 04 · SZEMÉT</small></span>
+        </a>
+        <div class="live-status" role="status"><span class="status-dot"></span><span id="asset-status">3D jelenet indítása…</span></div>
+      </header>
+
+      <div class="workspace">
+        <section class="stage" aria-label="Műanyag palack 3D modellje">
+          <canvas id="three-canvas" aria-label="Műanyag palack forgatható 3D nézete"></canvas>
+          <div class="scene-label">
+            <span class="eyebrow">TRASH-BOTTLE · 0.275 M</span>
+            <h1>Lebegő<br /><em>palack.</em></h1>
+            <p>Húzd a forgatáshoz, görgess a közelítéshez.</p>
+          </div>
+          <div class="stage-tools">
+            <button id="toggle-turntable" class="chip is-on" type="button" aria-pressed="true">Forgóasztal</button>
+            <button id="toggle-grid" class="chip is-on" type="button" aria-pressed="true">Rács</button>
+            <button id="toggle-bounds" class="chip" type="button" aria-pressed="false">Befoglaló doboz</button>
+            <button id="toggle-cat" class="chip" type="button" aria-pressed="false">Macska-lépték (1.1 m)</button>
+            <button id="toggle-wireframe" class="chip" type="button" aria-pressed="false">Drótváz</button>
+            <button id="reset-camera" class="chip ghost" type="button">Nézet visszaállítása</button>
+          </div>
+        </section>
+
+        <aside class="info-panel" aria-label="Asset adatai">
+          <section class="panel identity">
+            <span class="category">SZEMÉT</span>
+            <strong>Műanyag palack</strong>
+            <p>A víz tetején lebegő műanyag palack címkével és kupakkal (10 coin). 0.25× macska.</p>
+          </section>
+          <section class="panel">
+            <h2>MÉRETEK · JÁTÉKLÉPTÉK</h2>
+            <dl class="stat-grid">
+              <div><dt>SZÉLES (X)</dt><dd id="dim-x">—</dd></div>
+              <div><dt>MAGAS (Y)</dt><dd id="dim-y">—</dd></div>
+              <div><dt>MÉLY (Z)</dt><dd id="dim-z">—</dd></div>
+              <div><dt>MACSKÁHOZ</dt><dd id="stat-cat">—</dd></div>
+              <div><dt>HÁROMSZÖG</dt><dd id="stat-tris">—</dd></div>
+              <div><dt>MESH</dt><dd id="stat-meshes">—</dd></div>
+              <div><dt>RÁCSOSZTÁS</dt><dd id="stat-grid">—</dd></div>
+              <div><dt>GLB</dt><dd>39 KB</dd></div>
+            </dl>
+          </section>
+          <section id="parts-section" class="panel" hidden>
+            <h2>RÉSZEK</h2>
+            <div id="part-list" class="part-list"></div>
+          </section>
+          <section class="panel">
+            <h2>ANYAGOK <span id="material-count">—</span></h2>
+            <ul id="material-list" class="material-list"></ul>
+          </section>
+          <section class="panel">
+            <h2>FÁJLOK</h2>
+            <ul class="files">
+              <li><code>assets/trash-bottle.glb</code></li>
+              <li><code>assets/trash-bottle.blend</code></li>
+              <li><code>assets/scripts/create_trash_items.py</code></li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+
+      <section id="animation-deck" class="panel animation-deck" aria-label="Animáció vezérlők" hidden>
+        <button id="toggle-play" class="play-button is-playing" type="button" aria-label="Animáció szüneteltetése">
+          <span class="play-icon" aria-hidden="true"></span>
+        </button>
+        <label class="deck-field" for="clip-select">KLIP <select id="clip-select"></select></label>
+        <label class="deck-field" for="speed">TEMPÓ
+          <input id="speed" type="range" min="0.2" max="2" step="0.1" value="1" />
+          <output id="speed-value" for="speed">1.0×</output>
+        </label>
+      </section>
+
+      <footer class="footer">
+        <span>PHASER 3 <b>×</b> THREE.JS</span>
+        <span>1 EGYSÉG = 1 M · SPACE: FORGÓASZTAL</span>
+        <span>STUDY / TRASH-BOTTLE</span>
+      </footer>
+    </main>
+    <div id="phaser-runtime" aria-hidden="true"></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
