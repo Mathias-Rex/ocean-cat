@@ -18,6 +18,26 @@ Böngészőben futó 2D/3D kalandjáték egy búvármacskáról, aki a hajóról
 - Blender: a 3D modellek forrása (`assets/*.blend`, `assets/scripts/`)
 - GitHub Pages: a `main` ágra pusholt változások automatikusan települnek
 
+## Felhasznált eszközök és MI-modellek
+
+A projekt MI-támogatással készült.
+
+**Modellek és szerepük**
+
+- **ChatGPT** (VS Code-ban): a specifikáció elkészítése és finomítása, valamint a Blenderes modellezés
+- **Claude Sonnet és Opus** (Antigravity): a kódolás
+- **Suno AI**: zene generálása
+
+**Blender**
+
+- [Blender](https://www.blender.org/) a 3D modellezéshez, [Blender MCP](docs/blender-mcp.md) a modellezés MI-vezérléséhez
+- [blender-skills](https://github.com/el4cteo/blender-skills): Blenderes MI-skillek
+
+**Phaser**
+
+- [phaser4-gamedev](https://github.com/yakoub-ai/phaser4-gamedev): Phaser fejlesztési skillek
+- [phas3d](https://github.com/phaserjs/phas3d): Phaser és Three.js összekapcsolása
+
 ## Futtatás
 
 Node.js szükséges.
