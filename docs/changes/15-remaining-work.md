@@ -4,6 +4,8 @@ Minden tételnél: **mit kér a spec**, **döntés kell-e** a felhasználótól,
 
 Javasolt sorrend: R6 (CI) → R4 (veszélyjelzés) → R3 (hang) → R5 (teljesítmény) → R2 (tutorial) → R1 (több terület).
 
+**Státusz (2026-11-29, spec-ellenőrzés alapján):** az R1 (több terület), R2 (tutorial), R3 (SFX, némítás) és R4 (irányjelző, minimap, mélységjelző, villogó riasztás) még nincs megvalósítva. Az R7 három újabb eltéréssel bővült.
+
 ---
 
 ## R1 – Több terület
@@ -322,3 +324,6 @@ A Pages workflow jelenleg csak buildel. A lint és a tesztek a build elé kerül
 - **A takarás-vizsgálat** a dekoráció befoglaló dobozával számol ([09](09-seabed-decoration-layers.md)), ezért egy ritkás korall akkor is halványulhat, ha a mögötte lévő objektum a lyukban látszana.
 - **Folyamatos érintkezés:** az ütközés csak belépéskor sebez (a spec ezt nem rögzíti). Ha folyamatos sebzés kell, a `CollisionSystem.update` mellé egy `stay` eseményt kell felvenni, és a sérthetetlenségi idő szabályozza a gyakoriságot.
 - **A tesztböngésző fojtása:** automatizált böngészőben a háttérablak rAF-je kb. 2 FPS-re esik. Ilyenkor a dev konzolból kézzel léptess (`s.update(0, 16)`), és ne a valós sebességet mérd.
+- **Kamera (spec-eltérés):** a kamera folyamatosan a macskát követi (`PlayScene.clampCameraX/Y`), a spec (`environment.md`) viszont azt írja, hogy a kamera akkor scrollozik a szomszédos területre, amikor a macska a látható képernyő széléhez közelít. Funkcionálisan hasonló, de nem a leírt viselkedés. Döntés kell: a spec igazítása a jelenlegi működéshez, vagy élvezérelt scrollozás.
+- **Oxigéntöltés korai kilépésnél (spec nem rögzíti):** a hajó menüjének bezárásakor (`PlayScene.closeDock`) a töltés megáll az aktuális szinten, és a merülés a részlegesen feltöltött palackkal folytatódik. A spec (`cat.md`, `menu.md`) csak azt mondja, hogy a töltés a menü alatt is halad. Döntés kell: a bezárás csak teljes töltöttségnél legyen engedélyezett, vagy maradjon a részleges töltés.
+- **Zene alapértelmezett hangereje:** javítva 0,45-ről 0,5-re (50%, `menu.md`) az `AudioManager.js`-ben. A már mentett beállítások nem változnak.

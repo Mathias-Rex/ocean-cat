@@ -18,6 +18,12 @@ body.wiki {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  /* Desktop: the page itself never scrolls; the model list and the info panel scroll inside (see @media below). */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: radial-gradient(ellipse at 50% 5%, #12516a 0, #082b3b 48%, #041923 100%) fixed;
 }
 button,
@@ -66,15 +72,18 @@ a:focus-visible {
 }
 
 .wiki-top {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 22px clamp(16px, 3vw, 32px) 8px;
+  /* Full-width header: the back link and the title share one row to leave more room for the viewer. */
+  width: 100%;
+  margin: 0;
+  padding: 14px clamp(16px, 3vw, 32px) 4px;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
 }
 .wiki-back {
-  align-self: flex-start;
+  white-space: nowrap;
   color: #a7e8e0;
   text-decoration: none;
   font-weight: 700;
@@ -85,7 +94,9 @@ a:focus-visible {
 }
 .wiki-title h1 {
   margin: 6px 0 0;
-  font: 700 clamp(1.9rem, 4.5vw, 3.2rem) / 1 "Space Grotesk", sans-serif;
+  font:
+    700 clamp(1.5rem, 3vw, 2.1rem) / 1 "Space Grotesk",
+    sans-serif;
 }
 .wiki-title h1 span {
   color: #86e5d7;
@@ -94,11 +105,15 @@ a:focus-visible {
 .wiki-main {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 12px clamp(16px, 3vw, 32px) 32px;
+  width: 100%;
+  padding: 12px clamp(16px, 3vw, 32px) 20px;
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr) 300px;
   gap: 16px;
-  align-items: start;
+  /* Fills the space under the header; all three columns are exactly as tall as the 3D stage. */
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
 }
 .wiki-list-panel,
 .wiki-info,
@@ -110,11 +125,9 @@ a:focus-visible {
 }
 .wiki-list-panel {
   padding: 14px 8px 14px 14px;
-  max-height: calc(100vh - 150px);
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  position: sticky;
-  top: 12px;
 }
 .wiki-list-panel #wiki-list {
   padding-right: 4px;
@@ -157,7 +170,7 @@ a:focus-visible {
 
 .wiki-stage {
   position: relative;
-  min-height: 560px;
+  min-height: 0;
   overflow: hidden;
   background: #082b3b;
 }
@@ -218,11 +231,9 @@ a:focus-visible {
 
 .wiki-info {
   padding: 20px;
-  max-height: calc(100vh - 150px);
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  position: sticky;
-  top: 12px;
 }
 .wiki-badge {
   display: inline-block;
@@ -236,7 +247,9 @@ a:focus-visible {
 }
 .wiki-info h2 {
   margin: 10px 0 8px;
-  font: 700 1.6rem / 1.1 "Space Grotesk", sans-serif;
+  font:
+    700 1.6rem / 1.1 "Space Grotesk",
+    sans-serif;
 }
 .wiki-info p {
   margin: 0 0 16px;
@@ -285,13 +298,19 @@ a:focus-visible {
 }
 
 @media (max-width: 1000px) {
+  /* Narrow screens stack the panels, so the page scrolls normally again. */
+  body.wiki {
+    height: auto;
+    overflow: auto;
+    display: block;
+  }
   .wiki-main {
     grid-template-columns: 1fr;
+    padding-bottom: 32px;
   }
   .wiki-list-panel,
   .wiki-info {
-    position: static;
-    max-height: none;
+    overflow: visible;
   }
   .wiki-group {
     display: flex;

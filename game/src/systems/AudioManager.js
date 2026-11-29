@@ -8,11 +8,11 @@ export function readSettings() {
     return {
       controls: value.controls === "wasd" ? "wasd" : "arrows",
       difficulty: value.difficulty ?? "easy",
-      musicVolume: Number.isFinite(value.musicVolume) ? value.musicVolume : 0.45,
+      musicVolume: Number.isFinite(value.musicVolume) ? value.musicVolume : 0.5,
       sfxVolume: Number.isFinite(value.sfxVolume) ? value.sfxVolume : 0.7,
     };
   } catch {
-    return { controls: "arrows", difficulty: "easy", musicVolume: 0.45, sfxVolume: 0.7 };
+    return { controls: "arrows", difficulty: "easy", musicVolume: 0.5, sfxVolume: 0.7 };
   }
 }
 
