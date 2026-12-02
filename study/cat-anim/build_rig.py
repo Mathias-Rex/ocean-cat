@@ -134,10 +134,45 @@ def make_armature(collection):
     return rig
 
 
+BODY_MESH_NAME = "Swimming cat body"
+# Approximate half-thickness of each body part around its bone, for smooth weights.
+BONE_THICKNESS = {"Body": 0.5, "Head": 0.45, "Tail": 0.13, "Upper": 0.2, "Lower": 0.145, "Paw": 0.2}
+
+
+def segment_distance(p, a, b):
+    ab = b - a
+    t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+    return (p - (a + ab * t)).length
+
+
+def add_smooth_weights(obj, armature):
+    """Weight the single blended body mesh by distance to each deforming bone."""
+    bones = []
+    for bone in armature.data.bones:
+        if bone.name == "Root":
+            continue
+        thickness = BONE_THICKNESS.get(bone.name, BONE_THICKNESS.get(bone.name.split(".")[-1], 0.15))
+        bones.append((bone.name, bone.head_local.copy(), bone.tail_local.copy(), thickness))
+    groups = {name: obj.vertex_groups.new(name=name) for name, *_ in bones}
+    to_world = obj.matrix_world
+    for vert in obj.data.vertices:
+        p = to_world @ vert.co
+        scored = [(segment_distance(p, a, b) - r, name) for name, a, b, r in bones]
+        best = min(score for score, _ in scored)
+        weights = [(math.exp(-(score - best) / 0.05), name) for score, name in scored if score - best < 0.25]
+        total = sum(w for w, _ in weights)
+        for w, name in weights:
+            if w / total > 0.02:
+                groups[name].add([vert.index], w / total, "REPLACE")
+
+
 def bind_mesh(obj, armature, bone_name):
-    group = obj.vertex_groups.new(name=bone_name)
-    if obj.data.vertices:
-        group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
+    if obj.name.startswith(BODY_MESH_NAME):
+        add_smooth_weights(obj, armature)
+    else:
+        group = obj.vertex_groups.new(name=bone_name)
+        if obj.data.vertices:
+            group.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
 
     world_matrix = obj.matrix_world.copy()
     obj.parent = armature

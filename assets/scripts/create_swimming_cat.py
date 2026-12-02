@@ -1,7 +1,8 @@
+import bmesh
 import bpy
 import math
 import os
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -156,11 +157,48 @@ aquarium_water = make_glass("Aquarium water", (0.035, 0.57, 0.78), 0.27, 0.58)
 aquarium_glint = make_material("Aquarium glass glints", (0.55, 0.95, 1.0), roughness=0.12, metallic=0.1)
 aquarium_trim = make_material("Aquarium base trim", (0.08, 0.68, 0.73), roughness=0.25, metallic=0.32)
 
-# Long, soft feline torso, chest and haunches; all four legs belong to the same cat.
-ellipsoid("Long streamlined torso", (0, 0.02, 1.05), (0.61, 1.14, 0.53), ginger, cat)
-ellipsoid("Rounded hindquarters", (0, 0.62, 1.04), (0.62, 0.57, 0.52), ginger, cat)
-ellipsoid("Shoulder and neck ruff", (0, -0.78, 1.16), (0.62, 0.46, 0.52), ginger, cat)
-ellipsoid("Soft cream belly", (0, -0.02, 0.78), (0.49, 0.93, 0.22), cream, cat)
+# The torso, haunches, shoulders, belly, head, legs, paws, toes and tail are one
+# smoothly blended surface (metaballs converted to a mesh) instead of separate
+# blobs. Sizes follow the earlier separate shapes, slightly reduced where they
+# overlap so the blended silhouette stays the same. The cream belly and chest
+# are vertex colours on that surface.
+VISIBLE = 0.575  # visible radius of an isolated metaball element (stiffness 2, threshold 0.6)
+body_meta = bpy.data.metaballs.new("Swimming cat body")
+body_meta.resolution = 0.04
+body_meta.render_resolution = 0.04
+body_meta.threshold = 0.6
+# The head is its own metaball family so it never fuses with the front legs.
+head_meta = bpy.data.metaballs.new("Round cat head")
+head_meta.resolution = head_meta.render_resolution = 0.035
+head_meta.threshold = 0.6
+ACTIVE_META = [body_meta]
+
+
+def m_ellipsoid(co, semi, rot=None):
+    el = ACTIVE_META[0].elements.new(type="ELLIPSOID")
+    el.co = co
+    el.radius = 1.0
+    el.stiffness = 2.0
+    el.size_x, el.size_y, el.size_z = (v / VISIBLE for v in semi)
+    if rot is not None:
+        el.rotation = rot
+
+
+def m_capsule(a, b, radius):
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    el = ACTIVE_META[0].elements.new(type="CAPSULE")
+    el.co = (a + b) / 2
+    el.radius = radius / VISIBLE
+    el.stiffness = 2.0
+    el.size_x = d.length / 2
+    el.rotation = Vector((1, 0, 0)).rotation_difference(d.normalized())
+
+
+m_ellipsoid((0, 0.02, 1.05), (0.56, 1.05, 0.49))
+m_ellipsoid((0, 0.62, 1.04), (0.57, 0.52, 0.48))
+m_ellipsoid((0, -0.78, 1.16), (0.57, 0.42, 0.48))
+m_ellipsoid((0, -0.02, 0.80), (0.46, 0.88, 0.2))
 
 # Full, tapered tail curves away from the back and floats gently upward.
 tail_points = [
@@ -171,10 +209,9 @@ tail_points = [
     (0.70, 2.17, 1.68),
     (0.65, 2.38, 1.53),
 ]
-tail = tube("Long curled floating tail", tail_points, 0.16, ginger, cat)
-tail.data.bevel_depth = 0.145
-tail.data.bevel_resolution = 6
-tail.data.splines[0].bezier_points[-1].radius = 0.28
+tail_radii = [0.15, 0.145, 0.14, 0.13, 0.11, 0.085]
+for a, b, r in zip(tail_points, tail_points[1:], tail_radii):
+    m_capsule(a, b, r)
 for index, point in enumerate(tail_points[1:5], start=1):
     if index in (2, 4):
         p = Vector(point)
@@ -199,29 +236,14 @@ legs = [
     ("Right hind", (0.42, 0.63, 1.08), (0.74, 0.89, 1.16), (0.93, 1.18, 1.23)),
 ]
 for name, hip, elbow, paw_pos in legs:
-    capsule(name + " upper leg", hip, elbow, 0.23, ginger, cat, width=0.22)
-    capsule(name + " lower leg", elbow, paw_pos, 0.155, ginger, cat, width=0.17)
-    paw = ellipsoid(
-        name + " soft paw",
-        paw_pos,
-        (0.235, 0.255, 0.20),
-        ginger,
-        cat,
-    )
-    paw.rotation_euler[2] = -0.3 if paw_pos[0] < 0 else 0.3
+    m_capsule(hip, elbow, 0.2)
+    m_capsule(elbow, paw_pos, 0.145)
+    m_ellipsoid(paw_pos, (0.22, 0.24, 0.185), Quaternion((0, 0, 1), -0.3 if paw_pos[0] < 0 else 0.3))
     for toe_index in (-1, 0, 1):
         toe_x = paw_pos[0] + toe_index * 0.112
         toe_y = paw_pos[1] - 0.16
         toe_z = paw_pos[2] - 0.012
-        ellipsoid(
-            name + " toe",
-            (toe_x, toe_y, toe_z),
-            (0.09, 0.11, 0.105),
-            ginger,
-            cat,
-            segments=24,
-            rings=16,
-        )
+        m_ellipsoid((toe_x, toe_y, toe_z), (0.085, 0.1, 0.095))
         ellipsoid(
             name + " tiny claw",
             (toe_x, toe_y - 0.082, toe_z - 0.005),
@@ -252,7 +274,9 @@ for name, hip, elbow, paw_pos in legs:
     )
 
 # Head faces the direction the cat is swimming: toward negative Y.
-ellipsoid("Round cat head", (0, -1.31, 1.42), (0.58, 0.48, 0.54), ginger, cat, 48, 32)
+ACTIVE_META[0] = head_meta
+m_ellipsoid((0, -1.31, 1.42), (0.58, 0.48, 0.54))
+ACTIVE_META[0] = body_meta
 triangle(
     "Left pointed ear",
     [(-0.49, -1.39, 1.68), (-0.55, -1.30, 2.30), (-0.12, -1.43, 1.91)],
@@ -375,59 +399,233 @@ for side in (-1, 1):
 
 # Small tufts decorate the chest and make the silhouette more organic.
 for offset in (-0.19, 0.0, 0.19):
-    ellipsoid(
-        "Chest fluff",
-        (offset, -1.05, 0.91),
-        (0.14, 0.15, 0.2),
-        cream,
-        cat,
-        segments=24,
-        rings=16,
-    )
+    m_ellipsoid((offset, -1.05, 0.91), (0.13, 0.14, 0.18))
 
-# A clear spherical aquarium encloses the cat's head and pointed ears.
-globe_center = (0, -1.40, 1.62)
-globe_radius = (0.93, 0.93, 0.93)
-ellipsoid(
-    "Spherical aquarium around head",
-    globe_center,
-    globe_radius,
-    aquarium_glass,
-    cat,
-    segments=64,
-    rings=48,
-)
+meta_obj = bpy.data.objects.new("Swimming cat body", body_meta)
+cat.objects.link(meta_obj)
+bpy.ops.object.select_all(action="DESELECT")
+bpy.context.view_layer.objects.active = meta_obj
+meta_obj.select_set(True)
+bpy.ops.object.convert(target="MESH")
+body = bpy.context.view_layer.objects.active
+body.name = "Swimming cat body"
+relax = body.modifiers.new("Relax metaball facets", "SMOOTH")
+relax.factor, relax.iterations = 0.5, 3
+bpy.ops.object.modifier_apply(modifier=relax.name)
+budget = body.modifiers.new("Game budget", "DECIMATE")
+budget.ratio = 0.5
+bpy.ops.object.modifier_apply(modifier=budget.name)
+for face in body.data.polygons:
+    face.use_smooth = True
+
+head_obj = bpy.data.objects.new("Round cat head", head_meta)
+cat.objects.link(head_obj)
+bpy.ops.object.select_all(action="DESELECT")
+bpy.context.view_layer.objects.active = head_obj
+head_obj.select_set(True)
+bpy.ops.object.convert(target="MESH")
+head_obj = bpy.context.view_layer.objects.active
+head_obj.name = "Round cat head"
+for face in head_obj.data.polygons:
+    face.use_smooth = True
+head_obj.data.materials.append(ginger)
+
+
+def soft_step(e0, e1, x):
+    t = min(max((x - e0) / (e1 - e0), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+GINGER_RGB = Vector((0.79, 0.265, 0.075))
+CREAM_RGB = Vector((1.0, 0.79, 0.52))
+fur_colors = body.data.color_attributes.new("FurColor", "FLOAT_COLOR", "POINT")
+body.data.color_attributes.active_color = fur_colors
+for v in body.data.vertices:
+    p = v.co
+    # Same footprint as the former cream belly ellipsoid, plus the chest fluff.
+    belly = ((p.x / 0.5) ** 2 + ((p.y + 0.02) / 0.95) ** 2 + ((p.z - 0.78) / 0.24) ** 2) ** 0.5
+    cream_amount = 1.0 - soft_step(0.85, 1.05, belly)
+    if -1.25 < p.y < -0.85 and p.z < 1.1 and abs(p.x) < 0.35:
+        cream_amount = max(cream_amount, 1.0 - soft_step(0.98, 1.1, p.z))
+    c = GINGER_RGB.lerp(CREAM_RGB, cream_amount)
+    fur_colors.data[v.index].color = (c.x, c.y, c.z, 1.0)
+
+fur = make_material("Soft marmalade fur (blended)", (1.0, 1.0, 1.0), subsurface=0.055)
+fur_node = fur.node_tree.nodes.new("ShaderNodeVertexColor")
+fur_node.layer_name = "FurColor"
+fur.node_tree.links.new(fur_node.outputs["Color"], fur.node_tree.nodes.get("Principled BSDF").inputs["Base Color"])
+body.data.materials.append(fur)
+
+def fit_globe_to_body(glass_obj, body_objs, centre, radius, margin=0.03, trim_objs=()):
+    """Open the glass exactly where it meets the body and return the opening's rim.
+
+    Glass faces inside (or within `margin` of) the body are removed - only the
+    largest connected patch, i.e. the neck/shoulder opening, so legs that pass the
+    globe do not punch extra holes. The opening's boundary is smoothed and kept on
+    the sphere, and returned as an ordered loop of points for a collar. Faces of
+    `trim_objs` inside the body are removed too (they would only poke through the fur).
+    """
+    from mathutils.bvhtree import BVHTree
+
+    trees = []
+    for obj in body_objs:
+        bm_body = bmesh.new()
+        bm_body.from_mesh(obj.data)
+        bm_body.transform(obj.matrix_world)
+        trees.append(BVHTree.FromBMesh(bm_body))
+        bm_body.free()
+
+    def depth_outside(p):
+        best = None
+        for tree in trees:
+            hit = tree.find_nearest(p)
+            if hit[0] is None:
+                continue
+            d = (p - hit[0]).dot(hit[1])
+            best = d if best is None else min(best, d)
+        return 1.0 if best is None else best
+
+    centre = Vector(centre)
+    bm = bmesh.new()
+    bm.from_mesh(glass_obj.data)
+    bm.transform(glass_obj.matrix_world)
+    inside = {f for f in bm.faces if depth_outside(f.calc_center_median()) < margin}
+    # Largest connected patch of inside faces = the neck opening.
+    patches, seen = [], set()
+    for face in inside:
+        if face in seen:
+            continue
+        stack, patch = [face], []
+        seen.add(face)
+        while stack:
+            f = stack.pop()
+            patch.append(f)
+            for edge in f.edges:
+                for g in edge.link_faces:
+                    if g in inside and g not in seen:
+                        seen.add(g)
+                        stack.append(g)
+        patches.append(patch)
+    opening = max(patches, key=len) if patches else []
+    bmesh.ops.delete(bm, geom=opening, context="FACES")
+    # Order the opening's boundary into a loop.
+    boundary = [e for e in bm.edges if len(e.link_faces) == 1]
+    links = {}
+    for e in boundary:
+        a, b = e.verts
+        links.setdefault(a, []).append(b)
+        links.setdefault(b, []).append(a)
+    loops, used = [], set()
+    for start in links:
+        if start in used:
+            continue
+        loop, prev, cur = [start], None, start
+        used.add(start)
+        while True:
+            nxt = [v for v in links[cur] if v != prev and v not in used]
+            if not nxt:
+                break
+            prev, cur = cur, nxt[0]
+            used.add(cur)
+            loop.append(cur)
+        loops.append(loop)
+    rim = max(loops, key=len) if loops else []
+    # Smooth the jagged face-staircase edge and keep it on the sphere.
+    pts = [v.co.copy() for v in rim]
+    for _ in range(8):
+        pts = [(pts[i - 1] + pts[i] * 2 + pts[(i + 1) % len(pts)]) / 4 for i in range(len(pts))]
+        pts = [centre + (p - centre).normalized() * radius for p in pts]
+    for v, p in zip(rim, pts):
+        v.co = p
+    bm.transform(glass_obj.matrix_world.inverted())
+    bm.to_mesh(glass_obj.data)
+    bm.free()
+
+    for obj in trim_objs:  # water, waterline: drop the parts hidden inside the body
+        bmw = bmesh.new()
+        bmw.from_mesh(obj.data)
+        bmw.transform(obj.matrix_world)
+        doomed = [f for f in bmw.faces if depth_outside(f.calc_center_median()) < 0.0]
+        bmesh.ops.delete(bmw, geom=doomed, context="FACES")
+        bmw.transform(obj.matrix_world.inverted())
+        bmw.to_mesh(obj.data)
+        bmw.free()
+    return pts
+
+
+def collar_along(name, points, thickness, material, collection):
+    """Closed tube following the aquarium opening's rim."""
+    data = bpy.data.curves.new(name, "CURVE")
+    data.dimensions = "3D"
+    data.bevel_depth = thickness
+    data.bevel_resolution = 4
+    spline = data.splines.new("POLY")
+    spline.points.add(len(points) - 1)
+    for pt, co in zip(spline.points, points):
+        pt.co = (*co, 1.0)
+    spline.use_cyclic_u = True
+    obj = bpy.data.objects.new(name, data)
+    collection.objects.link(obj)
+    obj.data.materials.append(material)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+    obj = bpy.context.view_layer.objects.active
+    for poly in obj.data.polygons:
+        poly.use_smooth = True
+    return obj
+
+
+# A clear spherical aquarium encloses the cat's head and pointed ears. Its
+# opening is cut exactly where the glass meets the neck and shoulders, and the
+# teal rim follows that edge as a collar resting on the fur.
+globe_center = Vector((0, -1.40, 1.62))
+GLOBE_R = 0.93
+
+
+def globe_part(name, radius, material, water_level=None):
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=64, radius=radius)
+    if water_level is not None:
+        cut_result = bmesh.ops.bisect_plane(
+            bm,
+            geom=bm.verts[:] + bm.edges[:] + bm.faces[:],
+            plane_co=(0, 0, water_level - globe_center.z),
+            plane_no=(0, 0, 1),
+            clear_outer=True,
+        )
+        bmesh.ops.holes_fill(bm, edges=[e for e in cut_result["geom_cut"] if isinstance(e, bmesh.types.BMEdge)])
+    for vert in bm.verts:
+        vert.co += globe_center
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    cat.objects.link(obj)
+    obj.data.materials.append(material)
+    for face in obj.data.polygons:
+        face.use_smooth = True
+    return obj
+
+
+glass_obj = globe_part("Spherical aquarium around head", GLOBE_R, aquarium_glass)
 
 # A shallow translucent pool, waterline and bubbles make the globe read as an aquarium.
-ellipsoid(
-    "Water inside head aquarium",
-    (0, -1.40, 1.01),
-    (0.78, 0.76, 0.31),
-    aquarium_water,
-    cat,
-    segments=48,
-    rings=32,
-)
+WATER_LEVEL = 1.29
+water_obj = globe_part("Water inside head aquarium", GLOBE_R * 0.965, aquarium_water, WATER_LEVEL)
 bpy.ops.mesh.primitive_torus_add(
-    major_radius=0.79,
+    major_radius=math.sqrt(GLOBE_R**2 - (WATER_LEVEL - globe_center.z) ** 2) * 0.96,
     minor_radius=0.018,
     major_segments=64,
     minor_segments=12,
-    location=(0, -1.40, 1.29),
+    location=(0, -1.40, WATER_LEVEL),
 )
 waterline = bpy.context.object
 waterline.name = "Aquarium waterline"
 smooth(waterline, aquarium_glint, cat)
-bpy.ops.mesh.primitive_torus_add(
-    major_radius=0.48,
-    minor_radius=0.045,
-    major_segments=64,
-    minor_segments=12,
-    location=(0, -1.40, 0.83),
-)
-base_ring = bpy.context.object
-base_ring.name = "Spherical aquarium lower rim"
-smooth(base_ring, aquarium_trim, cat)
+rim = fit_globe_to_body(glass_obj, [body, head_obj], globe_center, GLOBE_R, trim_objs=(water_obj, waterline))
+collar_along("Spherical aquarium lower rim", rim, 0.05, aquarium_trim, cat)
 
 for x, z, size in [(-0.49, 1.69, 0.045), (0.50, 1.85, 0.035), (0.40, 1.55, 0.025)]:
     ellipsoid(

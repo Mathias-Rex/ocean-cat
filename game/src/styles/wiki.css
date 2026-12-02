@@ -1,0 +1,333 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #eef9f8;
+  background: #061e2a;
+  font-synthesis: none;
+  font-weight: 500;
+  --mint: #81e5d5;
+  --muted: #b7d4d6;
+  --panel: #092f40ed;
+  --line: #b8ffff35;
+}
+* {
+  box-sizing: border-box;
+}
+body.wiki {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  /* Desktop: the page itself never scrolls; the model list and the info panel scroll inside (see @media below). */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 5%, #12516a 0, #082b3b 48%, #041923 100%) fixed;
+}
+button,
+select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid #ffc77d;
+  outline-offset: 2px;
+}
+
+/* Scrollbars match the game's palette: mint thumb on a dark teal track. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4fb9ad #06232f;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #06232f;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+  background: #3a9d93;
+  border: 2px solid #06232f;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #81e5d5;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: #8ce8dd;
+}
+
+.wiki-top {
+  /* Full-width header: the back link and the title share one row to leave more room for the viewer. */
+  width: 100%;
+  margin: 0;
+  padding: 14px clamp(16px, 3vw, 32px) 4px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+}
+.wiki-back {
+  white-space: nowrap;
+  color: #a7e8e0;
+  text-decoration: none;
+  font-weight: 700;
+  padding: 6px 0;
+}
+.wiki-back:hover {
+  color: #d6fff8;
+}
+.wiki-title h1 {
+  margin: 6px 0 0;
+  font:
+    700 clamp(1.5rem, 3vw, 2.1rem) / 1 "Space Grotesk",
+    sans-serif;
+}
+.wiki-title h1 span {
+  color: #86e5d7;
+}
+
+.wiki-main {
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 12px clamp(16px, 3vw, 32px) 20px;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 300px;
+  gap: 16px;
+  /* Fills the space under the header; all three columns are exactly as tall as the 3D stage. */
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+.wiki-list-panel,
+.wiki-info,
+.wiki-stage {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: 0 24px 80px #00121c88;
+}
+.wiki-list-panel {
+  padding: 14px 8px 14px 14px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wiki-list-panel #wiki-list {
+  padding-right: 4px;
+}
+.wiki-group h2 {
+  margin: 14px 6px 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: #8ce8dd;
+}
+.wiki-group:first-child h2 {
+  margin-top: 4px;
+}
+.wiki-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  text-align: left;
+}
+.wiki-item small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.wiki-item:hover {
+  background: #123f50;
+}
+.wiki-item.is-active {
+  border-color: #6de2d458;
+  background: #123f50;
+  color: var(--mint);
+}
+
+.wiki-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #082b3b;
+}
+#wiki-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+#wiki-canvas:active {
+  cursor: grabbing;
+}
+.wiki-status {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8ce8dd;
+  pointer-events: none;
+}
+.wiki-tools {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid #87d8d344;
+  border-radius: 999px;
+  background: #052b3bcc;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.chip:hover {
+  border-color: #81e5d5aa;
+}
+.chip.is-on {
+  border-color: #81e5d5b0;
+  background: #81e5d52a;
+  color: #eef9f8;
+}
+.chip.ghost {
+  margin-left: auto;
+}
+
+.wiki-info {
+  padding: 20px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wiki-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffc77d26;
+  color: #ffc77d;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.wiki-info h2 {
+  margin: 10px 0 8px;
+  font:
+    700 1.6rem / 1.1 "Space Grotesk",
+    sans-serif;
+}
+.wiki-info p {
+  margin: 0 0 16px;
+  color: #d3eeed;
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+.wiki-info dl {
+  margin: 0 0 16px;
+  display: grid;
+  gap: 12px;
+}
+.wiki-info dt {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #8ce8dd;
+}
+.wiki-info dd {
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.wiki-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #8ce8dd;
+}
+.wiki-field[hidden] {
+  display: none;
+}
+.wiki-field select {
+  padding: 8px 10px;
+  border: 1px solid #87d8d344;
+  border-radius: 10px;
+  background: #123f50;
+  letter-spacing: 0;
+}
+.wiki-info .wiki-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #c9efedaa;
+}
+
+@media (max-width: 1000px) {
+  /* Narrow screens stack the panels, so the page scrolls normally again. */
+  body.wiki {
+    height: auto;
+    overflow: auto;
+    display: block;
+  }
+  .wiki-main {
+    grid-template-columns: 1fr;
+    padding-bottom: 32px;
+  }
+  .wiki-list-panel,
+  .wiki-info {
+    overflow: visible;
+  }
+  .wiki-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .wiki-group h2 {
+    flex-basis: 100%;
+    margin: 10px 4px 2px;
+  }
+  .wiki-item {
+    width: auto;
+    border-color: #87d8d344;
+  }
+  .wiki-stage {
+    min-height: 420px;
+    order: -1;
+  }
+}

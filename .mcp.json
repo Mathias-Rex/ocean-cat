@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "blender": {
-      "command": "C:\\Users\\harmu\\Documents\\GitHub\\ocean-cat\\.venv\\Scripts\\mcp-for-blender.exe",
+      "command": ".venv/Scripts/mcp-for-blender.exe",
       "args": []
     }
   }

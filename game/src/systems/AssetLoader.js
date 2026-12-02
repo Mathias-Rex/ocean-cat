@@ -9,24 +9,29 @@ export default class AssetLoader {
     const assets = {};
     const failures = [];
 
-    await Promise.all(entries.map(([key, url]) => new Promise((resolve) => {
-      loader.load(
-        url,
-        (gltf) => {
-          assets[key] = gltf;
-          completed += 1;
-          onProgress(completed / entries.length, key, null);
-          resolve();
-        },
-        undefined,
-        (error) => {
-          failures.push({ key, error });
-          completed += 1;
-          onProgress(completed / entries.length, key, error);
-          resolve();
-        },
-      );
-    })));
+    await Promise.all(
+      entries.map(
+        ([key, url]) =>
+          new Promise((resolve) => {
+            loader.load(
+              url,
+              (gltf) => {
+                assets[key] = gltf;
+                completed += 1;
+                onProgress(completed / entries.length, key, null);
+                resolve();
+              },
+              undefined,
+              (error) => {
+                failures.push({ key, error });
+                completed += 1;
+                onProgress(completed / entries.length, key, error);
+                resolve();
+              },
+            );
+          }),
+      ),
+    );
 
     return { assets, failures };
   }

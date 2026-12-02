@@ -44,7 +44,7 @@ The planned experience includes a menu scene, game scene, pause menu, and settin
 - Phaser skill materials currently live under `.github/skills/`. Discover relevant installed skills and read their `SKILL.md` before substantial work in the matching area; follow useful referenced workflows and checklists.
 - Skill availability can differ by agent. Treat skills as optional implementation guidance, not as a dependency or as a substitute for this repository's source files and specification.
 - At the time these instructions were written, the visible skill collection includes Phaser gameplay, scenes, UI, audio, QA/release, and other Phaser topics. Verify the actual available skills before assuming a Phaser 3D skill is present.
-- `.mcp.json` configures a local Blender MCP command. MCP availability and its local executable are environment-specific; code and documentation must remain usable when Blender MCP is unavailable.
+- `.mcp.json` configures the Blender MCP server with a path relative to the repository root (`.venv/Scripts/mcp-for-blender.exe`); `.mcp.example.json` shows a `uvx` alternative without a virtual environment. Setup steps are in `docs/blender-mcp.md`. Never commit machine-specific absolute paths there. MCP availability is environment-specific; code and documentation must remain usable when Blender MCP is unavailable.
 
 ## Quality and delivery
 

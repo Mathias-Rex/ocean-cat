@@ -1,5 +1,7 @@
 import { DIFFICULTIES, INITIAL_AREA, OXYGEN, PLAYER } from "../config/tuning.js";
+import { TEXT } from "../i18n/index.js";
 
+/** Everything that belongs to one run: economy, lives, oxygen, cargo and area progress. */
 export default class RunState {
   constructor({ difficulty = "easy", controls = "arrows" } = {}) {
     this.difficulty = DIFFICULTIES[difficulty] ? difficulty : "easy";
@@ -23,6 +25,11 @@ export default class RunState {
     this.isDead = false;
     this.isWon = false;
     this.elapsedSeconds = 0;
+    this.threatNearby = false;
+  }
+
+  get areaName() {
+    return TEXT.areas[this.area.id] ?? this.area.id;
   }
 
   get capacity() {

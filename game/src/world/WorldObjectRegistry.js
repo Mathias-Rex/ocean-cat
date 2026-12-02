@@ -1,6 +1,5 @@
 export default class WorldObjectRegistry {
-  constructor(scene) {
-    this.scene = scene;
+  constructor() {
     this.objects = new Set();
   }
 
@@ -17,11 +16,16 @@ export default class WorldObjectRegistry {
   }
 
   update(deltaSeconds, deltaMs = deltaSeconds * 1000) {
-    for (const object of this.objects) {
+    for (const object of [...this.objects]) {
       if (!object.active || object.destroyed) continue;
       object.update(deltaSeconds, deltaMs);
-      object.syncVisual();
+      // An entity may destroy itself during update (e.g. a spear at max range).
+      if (!object.destroyed) object.syncVisual();
     }
+  }
+
+  syncAll() {
+    for (const object of this.objects) if (!object.destroyed) object.syncVisual();
   }
 
   destroyAll() {

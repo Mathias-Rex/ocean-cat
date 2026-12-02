@@ -1,1 +1,15 @@
-#world-canvas{background:radial-gradient(ellipse at 50% 0%,#16718a,#075172 55%,#04344e)}
+#world-canvas {
+  background: radial-gradient(ellipse at 50% 0%, #16718a, #075172 55%, #04344e);
+}
+/* Depth visibility: darkens the view around the diver as it swims deeper (driven by ThreeWorld.applyDepth). */
+#depth-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--focus-x, 50%) var(--focus-y, 50%),
+    transparent var(--clear-radius, 70%),
+    rgba(1, 10, 18, 0.96) calc(var(--clear-radius, 70%) + 45%)
+  );
+}
