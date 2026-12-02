@@ -17,7 +17,7 @@ Amíg az adásvételi menü látható, a játékmenet szünetel: az oxigénfogy�
 
 ## Fő cél és előrehaladás
 
-A fő cél a kijelölt óceáni területek megtisztítása. A pálya minden szemétdarabja egyedi gyűjtési állapottal rendelkezik. A HUD mutatja a terület teljes szemétszámát, az eddig eltávolított darabokat és az aktuális merülés zsákmányát. Ha a terület összes szemete a hajóra kerül, a terület megtisztult, és megnyílik a következő terület. Az ellenségek nem számítanak szemétnek.
+A fő cél a kijelölt óceáni területek megtisztítása. A terület induló szemétdarabjai egyedi gyűjtési állapottal rendelkeznek, és ezek darabszáma adja a tisztítási célt. Minden felszedett tárgy után azonos típusú bónusz szemét jelenik meg véletlen, érvényes pályapozíción; ezek a bónusz tárgyak felvehetők és eladhatók, de nem növelik a területtisztítás célját. A HUD az induló cél darabszámát, az abból eddig leadott darabokat és az aktuális merülés teljes zsákmányát mutatja. Ha az összes induló szemét a hajóra kerül, a terület megtisztult, és megnyílik a következő terület. Az ellenségek nem számítanak szemétnek.
 
 A pénz a fejlesztések és az extra életek megvásárlására szolgál. A terület kitakarítása akkor is számít, ha a játékos nem gyűjtött össze minden elérhető pénzt.
 
@@ -38,6 +38,7 @@ Ha a macska élete nullára csökken, a futam véget ér: az aktuális, még el 
 - Az `F2` be- és kikapcsolja az összes aktív hitbox debug-megjelenítését.
 - A hajó adásvételi menüjének megjelenése szünetelteti a játékmenetet; bezárásakor ugyanaz a játékmenet folytatódik.
 - A begyűjtött zsákmány a hajó adásvételi pontján adható el.
+- Minden felszedett szemét után új, azonos típusú bónusz szemét jelenik meg; ez nem számít bele a területtisztítási célba.
 - A mélyebbre merülés nagyobb értékű zsákmányhoz és több veszélyhez vezet.
 - A terület szemétszámlálója a hajóra sikeresen visszahozott szemét után csökken.
 - A terület teljes megtisztítása megnyitja a következő területet.

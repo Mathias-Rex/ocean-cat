@@ -343,7 +343,7 @@ export class HarpoonEntity extends WorldEntity {
 }
 
 export class PickupEntity extends WorldEntity {
-  /** @param {{itemId: string, x: number, y: number, contents?: string[]}} entry one INITIAL_AREA collectible */
+  /** @param {{itemId: string, x: number, y: number, contents?: string[], countsTowardClean?: boolean}} entry */
   constructor(scene, entry) {
     const definition = createPickupDefinition(entry);
     super(scene, `pickup-${entry.itemId}`, entry.x, entry.y, {
@@ -352,6 +352,8 @@ export class PickupEntity extends WorldEntity {
       collisionEnabled: false,
     });
     this.definition = definition;
+    this.itemId = entry.itemId;
+    this.countsTowardClean = entry.countsTowardClean !== false;
     const { rx, ry } = definition.collision;
     scene.worldView.attachModelOrBox(this, entry.itemId, [rx * 2, ry * 2, Math.min(rx, ry)], 0xd7e6e9);
   }

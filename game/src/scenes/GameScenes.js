@@ -1,9 +1,9 @@
 import Phaser from "phaser";
-import { BOAT, DEBUG, DIFFICULTIES, MENU_OCEAN, PLAYER, PLAYER_CHARACTERS, VIEW, WORLD } from "../config/tuning.js";
+import { BOAT, DEBUG, DIFFICULTIES, ENEMY, MENU_OCEAN, PLAYER, PLAYER_CHARACTERS, VIEW, WORLD } from "../config/tuning.js";
 import { TEXT } from "../i18n/index.js";
 import RunState from "../state/RunState.js";
 import { buildOceanStage, destroyOceanStage, spawnMenuSharks } from "./oceanStage.js";
-import { sharkSpawnPoints, urchinSpawnXs } from "../world/enemySpawns.js";
+import { isInSafeZone, sharkSpawnPoints, urchinSpawnXs } from "../world/enemySpawns.js";
 import { hitboxesOverlap } from "../systems/CollisionSystem.js";
 import InputController from "../systems/InputController.js";
 import OxygenSystem from "../systems/OxygenSystem.js";
@@ -327,11 +327,59 @@ export class PlayScene extends Phaser.Scene {
   }
 
   collect(pickup) {
-    this.state.cargo.push({ ...pickup.definition, pickupId: pickup.id });
+    this.state.cargo.push({
+      ...pickup.definition,
+      pickupId: pickup.id,
+      countsTowardClean: pickup.countsTowardClean,
+    });
     pickup.destroy();
     this.pickups = this.pickups.filter((item) => item !== pickup);
+    this.spawnReplacementTrash(pickup);
     this.ui.toast(TEXT.toast.collected(pickup.definition.name));
     this.updateHud();
+  }
+
+  /** Replaces every collected item with a bonus copy outside the starting safe zone. */
+  spawnReplacementTrash(pickup) {
+    const surfaceItem = pickup.itemId === "bottle";
+    const shallowItem = pickup.y < VIEW.height;
+    const minY = surfaceItem
+      ? WORLD.surfaceY + 18
+      : shallowItem
+        ? WORLD.surfaceY + 70
+        : VIEW.height + 35;
+    const maxY = surfaceItem
+      ? WORLD.surfaceY + 100
+      : shallowItem
+        ? VIEW.height - 70
+        : WORLD.seabedY - PLAYER.bottomClearance - 35;
+    const minX = WORLD.edgePadding + 100;
+    const maxX = WORLD.width - minX;
+    let position = null;
+
+    for (let attempt = 0; attempt < 120 && !position; attempt += 1) {
+      const candidate = {
+        x: minX + Math.random() * (maxX - minX),
+        y: minY + Math.random() * (maxY - minY),
+      };
+      if (isInSafeZone(candidate.x, candidate.y)) continue;
+      if (Math.hypot(candidate.x - this.player.x, candidate.y - this.player.y) < PLAYER.pickupRadius * 2) continue;
+      if (this.pickups.some((item) => Math.hypot(candidate.x - item.x, candidate.y - item.y) < 120)) continue;
+      if (this.sharks.some((shark) => Math.hypot(candidate.x - shark.x, candidate.y - shark.y) < ENEMY.shark.collision.rx + 40)) continue;
+      if (this.urchins.some((urchin) => Math.hypot(candidate.x - urchin.x, candidate.y - urchin.y) < 70)) continue;
+      position = candidate;
+    }
+
+    // The full map has ample room; this deep corner is only a deterministic last resort.
+    position ??= { x: WORLD.width - 200, y: WORLD.seabedY - 80 };
+    this.pickups.push(
+      new PickupEntity(this, {
+        itemId: pickup.itemId,
+        contents: pickup.definition.contents,
+        countsTowardClean: false,
+        ...position,
+      }),
+    );
   }
 
   spawnSpear(x, y, angle) {
@@ -341,7 +389,9 @@ export class PlayScene extends Phaser.Scene {
   sellCargo() {
     if (!this.state.cargo.length) return;
     this.state.coins += this.state.pendingValue;
-    for (const item of this.state.cargo) this.state.delivered.add(item.pickupId);
+    for (const item of this.state.cargo) {
+      if (item.countsTowardClean) this.state.delivered.add(item.pickupId);
+    }
     this.state.cargo = [];
     this.ui.toast(TEXT.toast.sold);
     this.ui.showDock(this.state);
