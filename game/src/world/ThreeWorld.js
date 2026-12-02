@@ -262,6 +262,29 @@ export default class ThreeWorld {
     this.attachEntity(entity, mesh);
   }
 
+  /** Attaches a flat image to the play plane while keeping simulation and hitboxes on the entity. */
+  attachSprite(entity, texture, width = 132) {
+    const image = texture?.image;
+    if (!image?.width || !image?.height) return false;
+    const height = (width * image.height) / image.width;
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(width, height),
+      new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        alphaTest: 0.02,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+      }),
+    );
+    mesh.userData.generatedGeometry = true;
+    // The geometry already carries `width`; orientation only changes the scale sign to mirror it.
+    mesh.userData.spriteScaleX = mesh.scale.x;
+    this.attachEntity(entity, mesh);
+    return true;
+  }
+
   attachModelOrBox(entity, key, fallbackSize, fallbackColor, options) {
     const model = this.makeModel(key, options);
     if (model) this.attachEntity(entity, model);

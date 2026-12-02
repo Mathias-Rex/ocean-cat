@@ -3,6 +3,7 @@ import oceanLinerUrl from "../../assets/ocean-liner.glb?url";
 import swimmingCatUrl from "../../assets/cat-swim-rigged.glb?url";
 import rustyCatUrl from "../../assets/rusty-aquarium-cat.glb?url";
 import storybookCatUrl from "../../assets/storybook-cat.glb?url";
+import spriteCatUrl from "../../assets/2D-cat.png?url";
 import sharkUrl from "../../assets/reef-shark.glb?url";
 import seaUrchinUrl from "../../assets/sea-urchin.glb?url";
 import bagUrl from "../../assets/trash-bag.glb?url";
@@ -41,6 +42,8 @@ export const MODEL_URLS = Object.freeze({
   harpoon: harpoonUrl,
   harpoonSpear: harpoonSpearUrl,
 });
+
+export const TEXTURE_URLS = Object.freeze({ spriteCat: spriteCatUrl });
 
 export const MUSIC_URLS = Object.freeze({
   gameplay: gameplayMusicUrl,

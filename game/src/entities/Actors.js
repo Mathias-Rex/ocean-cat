@@ -26,6 +26,22 @@ const DECORATION_FALLBACK_COLORS = {
 const horizontalHeading = (facingX) => (facingX < 0 ? Math.PI : 0);
 const clampX = (x) => THREE.MathUtils.clamp(x, WORLD.edgePadding, WORLD.width - WORLD.edgePadding);
 
+class FlatSpriteSwimOrientation extends SwimOrientation {
+  apply(visual) {
+    const horizontal = Math.cos(this.heading);
+    const facingLeft =
+      Math.abs(horizontal) < 0.05 ? (visual.userData.facingLeft ?? false) : horizontal < 0;
+    visual.userData.facingLeft = facingLeft;
+    const baseHeading = facingLeft ? Math.PI : 0;
+    const relativeHeading = Math.atan2(
+      Math.sin(this.heading - baseHeading),
+      Math.cos(this.heading - baseHeading),
+    );
+    visual.rotation.set(0, 0, -relativeHeading);
+    visual.scale.x = (facingLeft ? -1 : 1) * visual.userData.spriteScaleX;
+  }
+}
+
 /** Phaser-side owner of the procedural environment (seabed, surface, sky); ThreeWorld renders it. */
 export class EnvironmentEntity extends WorldEntity {
   constructor(scene) {
@@ -149,8 +165,8 @@ export class BoatEntity extends WorldEntity {
 }
 
 export class PlayerEntity extends WorldEntity {
-  constructor(scene, x, y) {
-    super(scene, "player", x, y, { hitbox: copyHitbox(PLAYER.collision), group: "player" });
+  constructor(scene, x, y, { modelKey = PLAYER_CHARACTERS[scene.state.character]?.modelKey ?? "cat", deferVisual = false, renderZ = 0 } = {}) {
+    super(scene, "player", x, y, { hitbox: copyHitbox(PLAYER.collision), group: "player", renderZ });
     this.collisionMask.add("shark");
     this.collisionMask.add("urchin");
     this.facingX = 1;
@@ -164,8 +180,7 @@ export class PlayerEntity extends WorldEntity {
     this.autoSurface = false;
     this.hasSurfaced = false;
     this.orientation = new SwimOrientation(0);
-    const character = PLAYER_CHARACTERS[scene.state.character] ?? PLAYER_CHARACTERS.rusty;
-    scene.worldView.attachModelOrBox(this, character.modelKey, [132, 57, 40], 0xe7c8a5);
+    if (!deferVisual) scene.worldView.attachModelOrBox(this, modelKey, [132, 57, 40], 0xe7c8a5);
   }
 
   /** Screen-space aim of the harpoon: the aim offset mirrored to the side the cat faces. */
@@ -279,6 +294,20 @@ export class PlayerEntity extends WorldEntity {
   onCollision(other) {
     if (other.collisionGroup === "shark") this.scene.damage(ENEMY.shark.damageLives, TEXT.damage.shark);
     if (other.collisionGroup === "urchin") this.scene.damage(ENEMY.urchin.damageLives, TEXT.damage.urchin);
+  }
+}
+
+/** 2D drawing variant: shares movement, collection and collision rules with the rigged 3D player. */
+export class SpritePlayerEntity extends PlayerEntity {
+  constructor(scene, x, y, texture) {
+    super(scene, x, y, { deferVisual: true, renderZ: 5 });
+    if (scene.worldView.attachSprite(this, texture, 132)) {
+      this.orientation = new FlatSpriteSwimOrientation(0);
+      return;
+    }
+    // Keep the run playable if the optional PNG could not be loaded.
+    this.orientation = new SwimOrientation(0);
+    scene.worldView.attachModelOrBox(this, PLAYER_CHARACTERS.classic.modelKey, [132, 57, 40], 0xe7c8a5);
   }
 }
 

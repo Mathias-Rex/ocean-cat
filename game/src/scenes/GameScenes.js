@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { BOAT, DEBUG, DIFFICULTIES, MENU_OCEAN, PLAYER, VIEW, WORLD } from "../config/tuning.js";
+import { BOAT, DEBUG, DIFFICULTIES, MENU_OCEAN, PLAYER, PLAYER_CHARACTERS, VIEW, WORLD } from "../config/tuning.js";
 import { TEXT } from "../i18n/index.js";
 import RunState from "../state/RunState.js";
 import { buildOceanStage, destroyOceanStage, spawnMenuSharks } from "./oceanStage.js";
@@ -12,6 +12,7 @@ import {
   HarpoonEntity,
   PickupEntity,
   PlayerEntity,
+  SpritePlayerEntity,
   SharkEntity,
   SpearEntity,
   UrchinEntity,
@@ -139,11 +140,13 @@ export class PlayScene extends Phaser.Scene {
     this.sharks = [];
     this.urchins = [];
 
-    this.player = new PlayerEntity(
-      this,
-      BOAT.x + PLAYER.start.offsetFromBoatX,
-      WORLD.surfaceY + PLAYER.start.yBelowSurface,
-    );
+    const character = PLAYER_CHARACTERS[this.state.character] ?? PLAYER_CHARACTERS.classic;
+    const playerX = BOAT.x + PLAYER.start.offsetFromBoatX;
+    const playerY = WORLD.surfaceY + PLAYER.start.yBelowSurface;
+    this.player =
+      character.type === "sprite"
+        ? new SpritePlayerEntity(this, playerX, playerY, app.models[character.textureKey])
+        : new PlayerEntity(this, playerX, playerY, { modelKey: character.modelKey });
     this.cameraX = this.clampCameraX(this.player.x);
     this.cameraY = this.clampCameraY(this.player.y);
     // The cat starts beside the boat; the shop opens only after it has swum away and come back.

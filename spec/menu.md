@@ -2,7 +2,7 @@
 
 ## Főmenü
 
-A játék betöltésekor a főmenü jelenik meg. A menü mögött a kezdő képernyő él: a hajó ringatózik, a hullámok mozognak, buborékok szállnak, és néhány cápa úszkál; a macska nincs ott. Ez csak háttér: új játék indításakor a teljes világ (díszlet, macska, szemét, ellenségek) az inicializálás során újonnan jön létre. A rövid útmutató széles, kéthasábos panel, amely görgetés nélkül elfér. Innen új játék indítható, kiválasztható a karakter, a nehézség és az elsődleges mozgáskiosztás, valamint megnyithatók a beállítások. A karakter Marmalade (az eredeti macska), a Rusty akváriummacska és a Mesekönyvi macska közül választható; a választás megmarad a következő munkamenetre. Új játék alaphelyzetbe állítja az aktuális futam területtisztítását, pénzét, életét és fejlesztéseit.
+A játék betöltésekor a főmenü jelenik meg. A menü mögött a kezdő képernyő él: a hajó ringatózik, a hullámok mozognak, buborékok szállnak, és néhány cápa úszkál; a macska nincs ott. Ez csak háttér: új játék indításakor a teljes világ (díszlet, macska, szemét, ellenségek) az inicializálás során újonnan jön létre. A rövid útmutató széles, kéthasábos panel, amely görgetés nélkül elfér. Innen új játék indítható, kiválasztható a karakter, a nehézség és az elsődleges mozgáskiosztás, valamint megnyithatók a beállítások. A karakter Marmalade (az eredeti macska), a Rusty akváriummacska, a Mesekönyvi macska és a Rajzolt macska (2D) közül választható; a választás megmarad a következő munkamenetre. Új játék alaphelyzetbe állítja az aktuális futam területtisztítását, pénzét, életét és fejlesztéseit.
 
 ## Hajó adásvételi menü
 

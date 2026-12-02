@@ -45,6 +45,7 @@ export const PLAYER_CHARACTERS = Object.freeze({
   classic: Object.freeze({ modelKey: "cat" }),
   rusty: Object.freeze({ modelKey: "rustyCat" }),
   storybook: Object.freeze({ modelKey: "storybookCat" }),
+  sprite2d: Object.freeze({ type: "sprite", textureKey: "spriteCat" }),
 });
 export const DEFAULT_PLAYER_CHARACTER = "classic";
 

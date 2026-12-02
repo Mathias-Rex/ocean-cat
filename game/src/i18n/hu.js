@@ -11,7 +11,12 @@ export const hu = Object.freeze({
   },
 
   difficulty: { easy: "Könnyű", medium: "Közepes", hard: "Nehéz" },
-  characters: { classic: "Marmalade (eredeti)", rusty: "Rusty akváriummacska", storybook: "Mesekönyvi macska" },
+  characters: {
+    classic: "Marmalade (eredeti)",
+    rusty: "Rusty akváriummacska",
+    storybook: "Mesekönyvi macska",
+    sprite2d: "Rajzolt macska (2D)",
+  },
 
   controls: { arrows: "Nyilak", wasd: "WASD", arrowsKeys: "↑ ← ↓ →", wasdKeys: "W A S D" },
 
