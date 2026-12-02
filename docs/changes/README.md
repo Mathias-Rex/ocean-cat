@@ -1,47 +1,62 @@
-# Változásnapló és munkautasítások – `game/`
+# Változásnapló – `game/`
 
-Ez a mappa az architekturális review (`review/game-architecture-review.md`) után a `game/` appon végzett összes kódváltoztatást dokumentálja. Minden fájl egy témát fed le, és úgy készült, hogy egy kevésbé erős LLM (vagy egy új fejlesztő) **csak ebből** is meg tudja ismételni vagy tovább tudja vinni a munkát.
+Ez a fájl a `game/` app változásait rögzíti időrendben. Minden bejegyzéshez tartozik egy részletes leírás ebben a mappában. A leírásokból egy kevésbé erős LLM vagy egy új fejlesztő is meg tudja ismételni, vagy tovább tudja vinni a munkát.
 
-## Hogyan használd
+## v1.0 – az első játszható verzió
 
-1. Olvasd el az `AGENTS.md`-t és a releváns `spec/` fájlt. **A spec a viselkedés forrása**; ha a kód és a spec eltér, előbb a specet kell egyeztetni.
-2. Válaszd ki a témát az alábbi táblázatból. Minden fájl azonos szerkezetű:
-   - **Probléma / cél:** mit kellett megoldani;
-   - **Ok:** miért volt rossz (ha hiba volt);
-   - **Megoldás lépésről lépésre:** konkrét fájlok és függvények;
-   - **Kódminta:** a lényeges kód, bemásolható formában;
-   - **Ellenőrzés:** hogyan győződj meg róla, hogy működik;
-   - **Buktatók:** amit könnyű elrontani.
-3. Minden változtatás után futtasd az ellenőrző parancsokat (lent).
+Az első verzió a VS Code-ba beépülő ChatGPT Codex modellel készült, a `spec/` dokumentumai és az `AGENTS.md` alapján. A játék működött, de nem, úgy ahogyan azt vártuk, és a kód szerkezetével nem voltunk elégedettek. Ilyen gond volt például a scene-életciklus hibája, a globális `window.oceanCatApp` objektum, a szétszórt felelősség, a beégetett hangolási számok és a spectől való eltérések.
 
-## Témák
+## Refaktor – teljes átvizsgálás és átírás
 
-| # | Fájl | Tartalom |
+A v1.0 után a szintén ingyenes Antigravity Claude Opus 4.6 modelljét használtuk. Először teljes architekturális átvizsgálást készített ([`review/game-architecture-review.md`](../../review/game-architecture-review.md)), majd ez alapján átírta a kódot. A változtatások témánként:
+
+| # | Leírás | Változás |
 |---|---|---|
-| 01 | [01-scene-lifecycle-and-input-fixes.md](01-scene-lifecycle-and-input-fixes.md) | Főmenübe lépés, beragadó billentyű, buborék-memória, lövedék-kivétel |
-| 02 | [02-app-context-and-ui-actions.md](02-app-context-and-ui-actions.md) | `window.oceanCatApp` megszüntetése, `game.registry`, scene-enkénti UI-akciók |
-| 03 | [03-systems-input-oxygen-shop.md](03-systems-input-oxygen-shop.md) | `InputController`, `OxygenSystem`, `Shop`, frissítési sorrend, dokkolás |
-| 04 | [04-tuning-and-debug-mode.md](04-tuning-and-debug-mode.md) | Hangolás a `tuning.js`-ben, a debug mód szétválasztása |
-| 05 | [05-model-scale-and-assets.md](05-model-scale-and-assets.md) | Méteres modellskála, mesh-összevonás, assetek |
-| 06 | [06-swim-orientation.md](06-swim-orientation.md) | Úszók forgása: haladási irány és hassal lefelé |
-| 07 | [07-rotated-hitboxes-and-debug-outlines.md](07-rotated-hitboxes-and-debug-outlines.md) | Forgó hitbox, eltűnő debug-körvonal |
-| 08 | [08-ocean-environment-camera-depth.md](08-ocean-environment-camera-depth.md) | Kamera, tengerfenék, vízfelszín, ég, mélységi sötétedés, hajó ringása |
-| 09 | [09-seabed-decoration-layers.md](09-seabed-decoration-layers.md) | Tengerfenéki dekoráció: 2 elülső + 3 hátsó sík, sűrű elhelyezés, méret, talajra ültetés, sötétítés, halványítás |
-| 10 | [10-pause-menu-and-settings.md](10-pause-menu-and-settings.md) | Szünetmenü: beállítások, újraindítás, kilépés-megerősítés |
-| 11 | [11-gameplay-spec-alignment.md](11-gameplay-spec-alignment.md) | Hajó középen, folyamatos célzás, nehézség, harapás, háló tartalma |
-| 12 | [12-i18n.md](12-i18n.md) | Szövegek szótárban, ékezetekkel |
-| 13 | [13-accessibility.md](13-accessibility.md) | Dialógusok, fókusz, Tab-csapda, Escape |
-| 14 | [14-tooling-lint-format-test.md](14-tooling-lint-format-test.md) | ESLint, Prettier, Vitest |
-| 15 | [15-remaining-work.md](15-remaining-work.md) | **Ami még hátravan**, megvalósítási tervvel és kódmintákkal |
-| 16 | [16-pause-resume-fix.md](16-pause-resume-fix.md) | Javítás: a „Folytatás” nem zárta be a szünetpanelt |
-| 17 | [17-baked-static-models.md](17-baked-static-models.md) | Statikus modellek egyetlen mesh-be sütve (teljesítmény) |
+| 01 | [01-scene-lifecycle-and-input-fixes.md](01-scene-lifecycle-and-input-fixes.md) | Javítva a főmenübe lépés, a beragadó billentyű, a buborék-memória és a lövedék-kivétel |
+| 02 | [02-app-context-and-ui-actions.md](02-app-context-and-ui-actions.md) | Megszűnt a `window.oceanCatApp`; helyette `game.registry` és scene-enkénti UI-akciók |
+| 03 | [03-systems-input-oxygen-shop.md](03-systems-input-oxygen-shop.md) | Új `InputController`, `OxygenSystem` és `Shop`; rögzített frissítési sorrend és dokkolás |
+| 04 | [04-tuning-and-debug-mode.md](04-tuning-and-debug-mode.md) | A hangolás a `tuning.js`-be került; a debug mód szétválasztva |
+| 05 | [05-model-scale-and-assets.md](05-model-scale-and-assets.md) | Méteres modellskála, mesh-összevonás, új assetek |
+| 06 | [06-swim-orientation.md](06-swim-orientation.md) | Az úszók a haladási irányba fordulnak, hassal lefelé |
+| 07 | [07-rotated-hitboxes-and-debug-outlines.md](07-rotated-hitboxes-and-debug-outlines.md) | Forgó hitbox; javítva az eltűnő debug-körvonal |
+| 08 | [08-ocean-environment-camera-depth.md](08-ocean-environment-camera-depth.md) | Új kamera, tengerfenék, vízfelszín, ég, mélységi sötétedés, hajóringás |
+| 09 | [09-seabed-decoration-layers.md](09-seabed-decoration-layers.md) | Tengerfenéki dekoráció: 2 elülső és 3 hátsó sík, sűrű elhelyezés, talajra ültetés, sötétítés, halványítás |
+| 10 | [10-pause-menu-and-settings.md](10-pause-menu-and-settings.md) | Új szünetmenü: beállítások, újraindítás, kilépés-megerősítés |
+| 11 | [11-gameplay-spec-alignment.md](11-gameplay-spec-alignment.md) | Spec szerinti játékmenet: hajó középen, folyamatos célzás, nehézség, harapás, háló tartalma |
+| 12 | [12-i18n.md](12-i18n.md) | A szövegek szótárba kerültek, ékezetekkel |
+| 13 | [13-accessibility.md](13-accessibility.md) | Hozzáférhetőség: dialógusok, fókusz, Tab-csapda, Escape |
+| 14 | [14-tooling-lint-format-test.md](14-tooling-lint-format-test.md) | Új eszközök: ESLint, Prettier, Vitest |
+| 15 | [15-remaining-work.md](15-remaining-work.md) | **Hátralévő munka** megvalósítási tervvel és kódmintákkal |
+
+## A refaktor utáni javítások és új funkciók
+
+| # | Leírás | Változás |
+|---|---|---|
+| 16 | [16-pause-resume-fix.md](16-pause-resume-fix.md) | Javítva: a „Folytatás” nem zárta be a szünetpanelt |
+| 17 | [17-baked-static-models.md](17-baked-static-models.md) | A statikus modellek egyetlen mesh-be sütve (teljesítmény) |
 | 18 | [18-pickup-progress-popup.md](18-pickup-progress-popup.md) | A felvételi számláló sikeres felvétel után eltűnik |
-| 20 | [20-cat-surface-limit.md](20-cat-surface-limit.md) | Javítás: a macska nem repülhet ki a vízből |
-| 21 | [21-enemy-spawn-safe-zone.md](21-enemy-spawn-safe-zone.md) | Javítás: nincs ellenség a kezdő képernyőn |
-| 22 | [22-dock-panel-compact.md](22-dock-panel-compact.md) | Javítás: a kereskedési menü görgetés nélkül, kisebb margókkal |
+| 20 | [20-cat-surface-limit.md](20-cat-surface-limit.md) | Javítva: a macska nem repülhet ki a vízből |
+| 21 | [21-enemy-spawn-safe-zone.md](21-enemy-spawn-safe-zone.md) | Javítva: nincs ellenség a kezdő képernyőn |
+| 22 | [22-dock-panel-compact.md](22-dock-panel-compact.md) | Javítva: a kereskedési menü görgetés nélkül, kisebb margókkal fér el |
 | 23 | [23-menu-live-ocean.md](23-menu-live-ocean.md) | Élő tenger a főmenü mögött (hajó, cápák, macska nélkül); új játékkor minden újonnan jön létre |
-| 24 | [24-guide-modal-compact.md](24-guide-modal-compact.md) | Javítás: a rövid útmutató szélesebb, kéthasábos, görgetés nélkül |
-| 25 | [25-wiki-page.md](25-wiki-page.md) | Wiki oldal (`wiki.html`): az összes játékmodell 3D-ben, többoldalas Vite build, menü-link, stílusos scrollbar |
+| 24 | [24-guide-modal-compact.md](24-guide-modal-compact.md) | Javítva: a rövid útmutató szélesebb, kéthasábos, görgetés nélkül fér el |
+| 25 | [25-wiki-page.md](25-wiki-page.md) | Új wiki oldal (`wiki.html`): az összes játékmodell 3D-ben, többoldalas Vite build, menülink, stílusos scrollbar |
+| 26 | [26-cat-model-blended-body.md](26-cat-model-blended-body.md) | A játékbeli macska teste egybefüggő, az akváriumnyílás és a gallér a nyakhoz illeszkedik |
+
+## A részletes leírások szerkezete
+
+Mielőtt egy változtatást megismételsz vagy továbbviszel, olvasd el az `AGENTS.md`-t és a releváns `spec/` fájlt. **A spec a viselkedés forrása.** Ha a kód és a spec eltér, előbb a specet kell egyeztetni.
+
+Minden leírás azonos szerkezetű:
+
+- **Probléma / cél:** mit kellett megoldani;
+- **Ok:** miért volt rossz (ha hiba volt);
+- **Megoldás lépésről lépésre:** konkrét fájlok és függvények;
+- **Kódminta:** a lényeges kód, bemásolható formában;
+- **Ellenőrzés:** hogyan győződj meg róla, hogy működik;
+- **Buktatók:** amit könnyű elrontani.
+
+Minden változtatás után futtasd az ellenőrző parancsokat (lent).
 
 ## Architektúra egy képben
 
