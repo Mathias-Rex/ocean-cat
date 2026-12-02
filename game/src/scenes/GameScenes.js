@@ -208,6 +208,7 @@ export class PlayScene extends Phaser.Scene {
   }
 
   toggleDebug() {
+    if (this.terminal) return;
     const enabled = !(this.debug.hitboxes || this.debug.godMode);
     this.debug.hitboxes = enabled;
     this.debug.godMode = enabled;
@@ -237,6 +238,8 @@ export class PlayScene extends Phaser.Scene {
       this.worldObjects.update(dt, stepMs);
       if (this.controls.consumeFire()) this.player.fireHarpoon();
       this.collisionSystem.update();
+      // A collision can end the run. Do not let the rest of this frame redraw the HUD over game over.
+      if (this.terminal) return;
       this.checkDock();
       this.state.threatNearby = this.sharks.some((shark) => shark.isChasing);
       this.updateHud();
@@ -345,8 +348,13 @@ export class PlayScene extends Phaser.Scene {
   }
 
   gameOver() {
+    if (this.terminal) return;
     this.terminal = true;
     this.state.isDead = true;
+    this.controls?.release();
+    this.controls?.destroy();
+    this.controls = null;
+    this.oxygen.stop();
     this.audio.play("gameOver", { restart: true });
     this.ui.showGameOver(this.state);
   }

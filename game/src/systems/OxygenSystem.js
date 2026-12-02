@@ -4,9 +4,15 @@ import { OXYGEN } from "../config/tuning.js";
 export default class OxygenSystem {
   constructor(state) {
     this.state = state;
+    this.active = true;
+  }
+
+  stop() {
+    this.active = false;
   }
 
   refill(deltaSeconds, player) {
+    if (!this.active) return;
     const state = this.state;
     state.refillProgress += deltaSeconds;
     state.oxygen = Math.min(1, state.oxygen + deltaSeconds / OXYGEN.refillSeconds);
@@ -16,6 +22,7 @@ export default class OxygenSystem {
   }
 
   fill(player) {
+    if (!this.active) return;
     this.state.oxygen = 1;
     this.state.oxygenDamageMs = 0;
     player.autoSurface = false;
@@ -23,6 +30,7 @@ export default class OxygenSystem {
   }
 
   update(deltaSeconds, deltaMs, player, { godMode = false, onDamage = () => {} } = {}) {
+    if (!this.active) return;
     const state = this.state;
     if (godMode) {
       this.fill(player);

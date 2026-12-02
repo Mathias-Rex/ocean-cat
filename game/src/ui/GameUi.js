@@ -150,6 +150,7 @@ export default class GameUi {
   }
 
   showMainMenu(settings = this.audio.settings, missingModels = []) {
+    this.clearToast();
     const missing = missingModels.length
       ? `<div class="settings-note" role="alert">${esc(TEXT.menu.missingModels(missingModels.join(", ")))}</div>`
       : "";
@@ -331,6 +332,7 @@ export default class GameUi {
   }
 
   showGameOver(state) {
+    this.clearToast();
     const e = TEXT.end;
     this.render(
       "gameOver",
@@ -353,6 +355,12 @@ export default class GameUi {
     this.toastTimer = setTimeout(() => {
       this.toastRoot.innerHTML = "";
     }, 3000);
+  }
+
+  clearToast() {
+    clearTimeout(this.toastTimer);
+    this.toastTimer = 0;
+    if (this.toastRoot) this.toastRoot.innerHTML = "";
   }
 
   /** Short red screen flash when the cat is hurt (spec/cat.md). */

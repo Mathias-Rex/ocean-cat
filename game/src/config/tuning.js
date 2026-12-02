@@ -160,7 +160,7 @@ export const MENU_OCEAN = Object.freeze({
 
 export const BUBBLES = Object.freeze({ count: 24, minRadius: 2, maxRadius: 7, minSpeed: 12, maxSpeed: 32, sway: 8 });
 
-// Debug mode (F2): hitbox outlines plus infinite oxygen/lives. On by default only in the dev server.
+// Debug mode (F2): hitbox outlines plus infinite oxygen/lives. Enabled by default on the dev server.
 export const DEBUG = Object.freeze({
   toggleKey: "F2",
   showHitboxesByDefault: import.meta.env.DEV,

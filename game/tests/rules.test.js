@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { OXYGEN, PLAYER, SHOP } from "../src/config/tuning.js";
+import { DEBUG, OXYGEN, PLAYER, SHOP } from "../src/config/tuning.js";
 import RunState from "../src/state/RunState.js";
 import { createPickupDefinition } from "../src/state/items.js";
 import { applyPurchase, canBuy, isMaxed, missingCoins } from "../src/systems/Shop.js";
 import OxygenSystem from "../src/systems/OxygenSystem.js";
 
 describe("RunState", () => {
+  it("enables debug by default only on the dev server", () => {
+    expect(DEBUG.showHitboxesByDefault).toBe(import.meta.env.DEV);
+    expect(DEBUG.godModeByDefault).toBe(import.meta.env.DEV);
+  });
+
   it("starts with spec values and falls back to safe settings", () => {
     const state = new RunState({ difficulty: "unknown", controls: "joystick" });
     expect(state.difficulty).toBe("easy");
@@ -90,5 +95,15 @@ describe("OxygenSystem", () => {
     state.oxygen = 0.2;
     new OxygenSystem(state).update(1, 1000, player(), { godMode: true });
     expect(state.oxygen).toBe(1);
+  });
+
+  it("stops draining oxygen after the run ends", () => {
+    const state = new RunState();
+    const oxygen = new OxygenSystem(state);
+    const cat = player();
+    oxygen.stop();
+    oxygen.update(10, 10_000, cat, { onDamage: () => { throw new Error("dead run took oxygen damage"); } });
+    expect(state.oxygen).toBe(1);
+    expect(cat.autoSurface).toBe(false);
   });
 });

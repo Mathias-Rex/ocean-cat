@@ -122,7 +122,7 @@ export const hu = Object.freeze({
 
   end: {
     gameOverEyebrow: "A MERÜLÉS VÉGET ÉRT",
-    gameOverTitle: "Elfogyott az életed.",
+    gameOverTitle: "Meghaltál.",
     gameOverText: (percent) => `Az aktuális zsákmány elveszett. A terület ${percent}%-ban tiszta.`,
     coinsKept: "Megtartott coin",
     newGame: "Új játék",
