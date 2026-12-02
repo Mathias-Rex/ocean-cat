@@ -18,6 +18,8 @@ const CATEGORIES = Object.freeze({
 const DEFINITIONS = [
   { id: "ship", category: "vehicle", name: "SS Northstar", note: "A felszínen lebegő óceánjáró. Itt kezdődik a merülés; a hajónál lehet eladni a zsákmányt, oxigént tölteni és fejlesztést venni." },
   { id: "cat", category: "character", name: "Marmalade", note: "A főszereplő, akváriumsisakos cirmos macska. Rigelt modell, úszó (Swim Loop) animációval." },
+  { id: "rustyCat", category: "character", name: "Rusty akváriummacska", note: "Választható búvármacska rozsdás akváriumsisakkal. Rigelt modell, úszó (Swim Loop) animációval." },
+  { id: "storybookCat", category: "character", name: "Mesekönyvi macska", note: "Választható, mesekönyvi stílusú búvármacska. Rigelt modell, úszó (Swim Loop) animációval." },
   { id: "shark", category: "enemy", name: "Zátonycápa", note: "Őrjáratozó ellenség nyíló-csukódó állkapoccsal és ringó farokkal. A szigony elkábítja." },
   { id: "urchin", category: "enemy", name: "Tengeri sün", note: "A tengerfenéken ül, tüskéi hullámzanak. Ha nekiúszol, fél életet veszítesz." },
   { id: "bag", category: "trash", name: "Műanyag zacskó", note: "Gyűrött, sodródó zacskó mosolygós mintával.", item: "bag" },

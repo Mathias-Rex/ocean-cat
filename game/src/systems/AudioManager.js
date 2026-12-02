@@ -1,4 +1,5 @@
 import { MUSIC_URLS } from "../assets.js";
+import { DEFAULT_PLAYER_CHARACTER, PLAYER_CHARACTERS } from "../config/tuning.js";
 
 const SETTINGS_KEY = "ocean-cat-settings-v1";
 
@@ -8,11 +9,18 @@ export function readSettings() {
     return {
       controls: value.controls === "wasd" ? "wasd" : "arrows",
       difficulty: value.difficulty ?? "easy",
+      character: PLAYER_CHARACTERS[value.character] ? value.character : DEFAULT_PLAYER_CHARACTER,
       musicVolume: Number.isFinite(value.musicVolume) ? value.musicVolume : 0.5,
       sfxVolume: Number.isFinite(value.sfxVolume) ? value.sfxVolume : 0.7,
     };
   } catch {
-    return { controls: "arrows", difficulty: "easy", musicVolume: 0.5, sfxVolume: 0.7 };
+    return {
+      controls: "arrows",
+      difficulty: "easy",
+      character: DEFAULT_PLAYER_CHARACTER,
+      musicVolume: 0.5,
+      sfxVolume: 0.7,
+    };
   }
 }
 

@@ -183,9 +183,19 @@ export class PlayScene extends Phaser.Scene {
   }
 
   /** Restarts the run (the only area) with the saved settings, e.g. a new difficulty (spec/game.md). */
-  restartRun(nextSettings = { difficulty: this.state.difficulty, controls: this.state.controls }) {
+  restartRun(
+    nextSettings = {
+      difficulty: this.state.difficulty,
+      controls: this.state.controls,
+      character: this.state.character,
+    },
+  ) {
     this.audio.stopAll();
-    this.scene.restart({ difficulty: nextSettings.difficulty, controls: nextSettings.controls });
+    this.scene.restart({
+      difficulty: nextSettings.difficulty,
+      controls: nextSettings.controls,
+      character: nextSettings.character,
+    });
   }
 
   /** The movement layout can change during a run and applies immediately (spec/controls.md). */

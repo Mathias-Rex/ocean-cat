@@ -11,12 +11,14 @@ export const hu = Object.freeze({
   },
 
   difficulty: { easy: "Könnyű", medium: "Közepes", hard: "Nehéz" },
+  characters: { classic: "Marmalade (eredeti)", rusty: "Rusty akváriummacska", storybook: "Mesekönyvi macska" },
 
   controls: { arrows: "Nyilak", wasd: "WASD", arrowsKeys: "↑ ← ↓ →", wasdKeys: "W A S D" },
 
   menu: {
     eyebrow: "MERÜLJ LE · TAKARÍTSD KI",
     tagline: "Gyűjtsd össze a hulladékot, és térj vissza a hajóra, mielőtt elfogy az oxigén.",
+    character: "Karakter",
     difficulty: "Nehézség",
     controls: "Irányítás",
     start: "Új játék →",

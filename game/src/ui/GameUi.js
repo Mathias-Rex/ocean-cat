@@ -1,4 +1,4 @@
-import { DEBUG, DIFFICULTIES, OXYGEN, PLAYER, SHOP } from "../config/tuning.js";
+import { DEBUG, DIFFICULTIES, OXYGEN, PLAYER, PLAYER_CHARACTERS, SHOP } from "../config/tuning.js";
 import { TEXT, escapeHtml as esc } from "../i18n/index.js";
 import { isMaxed, missingCoins } from "../systems/Shop.js";
 
@@ -75,6 +75,8 @@ export default class GameUi {
       this.actions.controlsChanged?.(target.value);
     }
     if (target.matches("[name='difficulty']")) this.audio.updateSettings({ difficulty: target.value });
+    if (target.matches("[name='character']") && PLAYER_CHARACTERS[target.value])
+      this.audio.updateSettings({ character: target.value });
     if (target.matches("[data-setting='musicVolume']")) {
       this.audio.setMusicVolume(Number(target.value) / 100);
       const label = target.closest("label")?.querySelector("span");
@@ -143,6 +145,16 @@ export default class GameUi {
     return `<label class="field"><span>${TEXT.menu.difficulty}</span><select name="difficulty">${options}</select></label>`;
   }
 
+  characterSelect(settings) {
+    const options = Object.keys(PLAYER_CHARACTERS)
+      .map(
+        (key) =>
+          `<option value="${key}" ${settings.character === key ? "selected" : ""}>${TEXT.characters[key]}</option>`,
+      )
+      .join("");
+    return `<label class="field"><span>${TEXT.menu.character}</span><select name="character">${options}</select></label>`;
+  }
+
   controlsChoice(settings) {
     const radio = (value) =>
       `<label><input type="radio" name="controls" value="${value}" ${settings.controls === value ? "checked" : ""}> ${TEXT.controls[value]}</label>`;
@@ -157,7 +169,7 @@ export default class GameUi {
     const card = this.dialog(
       "menu-heading",
       "menu-card",
-      `<h2 id="menu-heading" class="visually-hidden">${TEXT.brand.name}</h2>${this.difficultySelect(settings)}${this.controlsChoice(settings)}${missing}<button class="primary-button" data-action="start-run" data-autofocus>${TEXT.menu.start}</button><div class="menu-actions"><button class="text-button" data-action="open-guide">${TEXT.menu.guide}</button><button class="text-button" data-action="open-settings">${TEXT.menu.settings}</button><a class="text-button" href="./wiki.html">${TEXT.menu.wiki}</a></div>`,
+      `<h2 id="menu-heading" class="visually-hidden">${TEXT.brand.name}</h2>${this.characterSelect(settings)}${this.difficultySelect(settings)}${this.controlsChoice(settings)}${missing}<button class="primary-button" data-action="start-run" data-autofocus>${TEXT.menu.start}</button><div class="menu-actions"><button class="text-button" data-action="open-guide">${TEXT.menu.guide}</button><button class="text-button" data-action="open-settings">${TEXT.menu.settings}</button><a class="text-button" href="./wiki.html">${TEXT.menu.wiki}</a></div>`,
     );
     this.render(
       "menu",
@@ -168,8 +180,9 @@ export default class GameUi {
   readMenuSettings() {
     const difficulty = this.root.querySelector("[name='difficulty']")?.value ?? this.audio.settings.difficulty;
     const controls = this.root.querySelector("[name='controls']:checked")?.value ?? this.audio.settings.controls;
-    this.audio.updateSettings({ difficulty, controls });
-    return { difficulty, controls };
+    const character = this.root.querySelector("[name='character']")?.value ?? this.audio.settings.character;
+    this.audio.updateSettings({ difficulty, controls, character });
+    return { difficulty, controls, character };
   }
 
   settingsBody({ inGame = false } = {}) {

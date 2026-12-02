@@ -1,7 +1,17 @@
 import * as THREE from "three";
 import WorldEntity from "./WorldEntity.js";
 import SwimOrientation from "./SwimOrientation.js";
-import { BOAT, BUBBLES, DECORATION, ENEMY, MODEL_SPECS, PIXELS_PER_METER, PLAYER, WORLD } from "../config/tuning.js";
+import {
+  BOAT,
+  BUBBLES,
+  DECORATION,
+  ENEMY,
+  MODEL_SPECS,
+  PIXELS_PER_METER,
+  PLAYER,
+  PLAYER_CHARACTERS,
+  WORLD,
+} from "../config/tuning.js";
 import { createPickupDefinition } from "../state/items.js";
 import { TEXT } from "../i18n/index.js";
 import { seabedHeight } from "../world/OceanEnvironment.js";
@@ -154,7 +164,8 @@ export class PlayerEntity extends WorldEntity {
     this.autoSurface = false;
     this.hasSurfaced = false;
     this.orientation = new SwimOrientation(0);
-    scene.worldView.attachModelOrBox(this, "cat", [132, 57, 40], 0xe7c8a5);
+    const character = PLAYER_CHARACTERS[scene.state.character] ?? PLAYER_CHARACTERS.rusty;
+    scene.worldView.attachModelOrBox(this, character.modelKey, [132, 57, 40], 0xe7c8a5);
   }
 
   /** Screen-space aim of the harpoon: the aim offset mirrored to the side the cat faces. */

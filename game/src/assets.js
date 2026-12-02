@@ -1,6 +1,8 @@
 import oceanLinerUrl from "../../assets/ocean-liner.glb?url";
 // Copy of study/cat-anim/cat-swim-rigged.glb; re-copy it here after rebuilding the rig in that study.
 import swimmingCatUrl from "../../assets/cat-swim-rigged.glb?url";
+import rustyCatUrl from "../../assets/rusty-aquarium-cat.glb?url";
+import storybookCatUrl from "../../assets/storybook-cat.glb?url";
 import sharkUrl from "../../assets/reef-shark.glb?url";
 import seaUrchinUrl from "../../assets/sea-urchin.glb?url";
 import bagUrl from "../../assets/trash-bag.glb?url";
@@ -22,6 +24,8 @@ import gameOverMusicUrl from "../../music/game-over.mp3?url";
 export const MODEL_URLS = Object.freeze({
   ship: oceanLinerUrl,
   cat: swimmingCatUrl,
+  rustyCat: rustyCatUrl,
+  storybookCat: storybookCatUrl,
   shark: sharkUrl,
   urchin: seaUrchinUrl,
   bag: bagUrl,

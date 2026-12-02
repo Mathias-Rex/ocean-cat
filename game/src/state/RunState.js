@@ -1,11 +1,19 @@
-import { DIFFICULTIES, INITIAL_AREA, OXYGEN, PLAYER } from "../config/tuning.js";
+import {
+  DEFAULT_PLAYER_CHARACTER,
+  DIFFICULTIES,
+  INITIAL_AREA,
+  OXYGEN,
+  PLAYER,
+  PLAYER_CHARACTERS,
+} from "../config/tuning.js";
 import { TEXT } from "../i18n/index.js";
 
 /** Everything that belongs to one run: economy, lives, oxygen, cargo and area progress. */
 export default class RunState {
-  constructor({ difficulty = "easy", controls = "arrows" } = {}) {
+  constructor({ difficulty = "easy", controls = "arrows", character = DEFAULT_PLAYER_CHARACTER } = {}) {
     this.difficulty = DIFFICULTIES[difficulty] ? difficulty : "easy";
     this.controls = controls === "wasd" ? "wasd" : "arrows";
+    this.character = PLAYER_CHARACTERS[character] ? character : DEFAULT_PLAYER_CHARACTER;
     this.areaIndex = 0;
     this.area = structuredClone(INITIAL_AREA);
     this.coins = 0;

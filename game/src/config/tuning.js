@@ -21,6 +21,8 @@ export const PIXELS_PER_METER = 120;
 export const MODEL_SPECS = Object.freeze({
   ship: { meters: 4.16, axis: "x", anchor: "bottom" },
   cat: { meters: 1.1, axis: "longest", forward: "z", skinned: true, animation: true },
+  rustyCat: { meters: 1.1, axis: "longest", forward: "z", skinned: true, animation: true },
+  storybookCat: { meters: 1.1, axis: "longest", forward: "z", skinned: true, animation: true },
   shark: { meters: 2.6, axis: "longest", skinned: true, animation: true },
   urchin: { meters: 0.275, axis: "longest", animation: true },
   bag: { meters: 0.165, axis: "longest" },
@@ -38,6 +40,13 @@ export const MODEL_SPECS = Object.freeze({
   seabedStones: { meters: 0.495, axis: "longest", anchor: "bottom" },
   seabedCliff: { meters: 2.2, axis: "longest", anchor: "bottom" },
 });
+
+export const PLAYER_CHARACTERS = Object.freeze({
+  classic: Object.freeze({ modelKey: "cat" }),
+  rusty: Object.freeze({ modelKey: "rustyCat" }),
+  storybook: Object.freeze({ modelKey: "storybookCat" }),
+});
+export const DEFAULT_PLAYER_CHARACTER = "classic";
 
 // Swimmers turn toward their heading around the screen normal and roll around their long axis to keep the belly down.
 export const SWIM = Object.freeze({ turnRate: 9, rollRate: 12, levelRate: 4 });
