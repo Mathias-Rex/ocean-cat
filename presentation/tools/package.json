@@ -1,0 +1,12 @@
+{
+  "name": "ocean-cat-presentation-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "screenshots": "node capture-screenshots.mjs",
+    "pdf": "node build-pdf.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.57.0"
+  }
+}

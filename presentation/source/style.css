@@ -1,0 +1,473 @@
+/* Óceánmacska presentation — 16:9, 960×540 pt pages (1280×720 CSS px).
+   All layout values inside .stage are in points of the original deck (1 unit = 1 pt);
+   .stage is scaled ×4/3 to fill the 1280×720 px page. Colors match the original PDF. */
+:root {
+  --bg: #041720;
+  --accent: #7ce0d4;
+  --accent-2: #81e1d3;
+  --title: #eef6f1;
+  --lead: #c2d4d1;
+  --desc: #b6cdca;
+  --caption: #83c1c3;
+  --muted: #76abae;
+  --footer: #66979d;
+  --pagenum: #86aeb2;
+  --gold: #ffc16d;
+  --card: rgba(11, 52, 64, 0.72);
+  --card-line: rgba(113, 223, 219, 0.26);
+  --dark-ink: #07303a;
+}
+
+@page {
+  size: 1280px 720px;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: #000;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.slide {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  page-break-after: always;
+  break-after: page;
+  background:
+    radial-gradient(ellipse 620px 420px at 81% 13%, rgba(18, 98, 122, 0.85), rgba(18, 98, 122, 0) 70%),
+    radial-gradient(ellipse 900px 500px at 70% 40%, rgba(10, 62, 78, 0.55), rgba(10, 62, 78, 0) 75%),
+    linear-gradient(180deg, #041b23 0%, #052029 45%, #041720 100%);
+}
+
+.slide:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+/* Soft light shafts and the large rounded "porthole" arc of the original backdrop. */
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 63%, rgba(124, 224, 212, 0.025) 66%, transparent 70%),
+    linear-gradient(90deg, transparent 70%, rgba(124, 224, 212, 0.03) 72.5%, transparent 75%);
+}
+
+.slide::after {
+  content: "";
+  position: absolute;
+  left: 930px;
+  top: 545px;
+  width: 700px;
+  height: 600px;
+  border: 1.5px solid rgba(124, 224, 212, 0.07);
+  border-radius: 140px;
+  background: rgba(124, 224, 212, 0.012);
+}
+
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 960px;
+  height: 540px;
+  transform: scale(1.333333);
+  transform-origin: 0 0;
+  z-index: 1;
+}
+
+.abs {
+  position: absolute;
+}
+
+/* ---------- header & footer ---------- */
+.brand {
+  position: absolute;
+  left: 40px;
+  top: 31px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 224, 212, 0.55);
+  object-fit: cover;
+}
+
+.label {
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.pagecount {
+  position: absolute;
+  right: 40px;
+  top: 36px;
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--pagenum);
+}
+
+.foot {
+  position: absolute;
+  bottom: 17px;
+  font-weight: 700;
+  font-size: 7px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--footer);
+}
+
+.foot.left {
+  left: 40px;
+}
+
+.foot.right {
+  right: 40px;
+}
+
+/* ---------- typography ---------- */
+.kicker {
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 39px;
+  line-height: 1.02;
+  color: var(--title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-top: 6px;
+}
+
+.title em {
+  display: block;
+  font-weight: 400;
+  color: var(--accent-2);
+}
+
+.lead {
+  font-size: 13px;
+  line-height: 1.42;
+  color: var(--lead);
+  margin-top: 10px;
+}
+
+.caption {
+  font-size: 8px;
+  letter-spacing: 0.03em;
+  color: var(--caption);
+}
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 8px;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step {
+  position: relative;
+  height: 52px;
+  padding: 10px 14px 0 45px;
+}
+
+.step .num {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  color: var(--dark-ink);
+  font-weight: 700;
+  font-size: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.step h3,
+.tile h3 {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--title);
+}
+
+.step p {
+  font-size: 9px;
+  color: var(--desc);
+  margin-top: 5px;
+}
+
+/* ---------- screenshot frames ---------- */
+.shot {
+  position: absolute;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(124, 224, 212, 0.38);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  background: #06202a;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---------- slide-specific ---------- */
+.hero-title {
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-size: 49px;
+  line-height: 1.02;
+  color: var(--title);
+  margin-top: 10px;
+}
+
+.hero-title em {
+  display: block;
+  font-weight: 400;
+  color: var(--accent-2);
+}
+
+.hero-lead {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--lead);
+  margin-top: 12px;
+  width: 310px;
+}
+
+.names {
+  font-weight: 600;
+  font-size: 10px;
+  color: #8ce5d8;
+  margin-top: 25px;
+  white-space: pre;
+}
+
+.logo-card {
+  position: absolute;
+  padding: 6px;
+  border-radius: 10px;
+  background: #0b2f3a;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.logo-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.badge {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: rgba(148, 120, 56, 0.72);
+  border: 1px solid #e8c26e;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: "Segoe UI Black", "Segoe UI", sans-serif;
+  font-weight: 900;
+  font-size: 9px;
+  line-height: 1.45;
+  letter-spacing: 0.08em;
+  color: #fff5da;
+  transform: rotate(-8deg);
+  z-index: 3;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stat {
+  height: 54px;
+  padding: 11px 8px 0;
+  background: rgba(8, 44, 55, 0.85);
+  border-top: 1.5px solid var(--accent-2);
+}
+
+.stat b {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 21px;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.stat span {
+  display: block;
+  font-size: 8px;
+  color: #c0d3d0;
+  margin-top: 5px;
+}
+
+.icon-dot {
+  font-family: "Segoe UI Symbol", "Cambria Math", "Segoe UI", sans-serif;
+  font-weight: 700;
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tech {
+  height: 55px;
+  padding: 10px 10px 0;
+}
+
+.tech h3 {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffbf69;
+}
+
+.tech p {
+  font-size: 8.5px;
+  color: #c0d3d0;
+  margin-top: 6px;
+}
+
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.pillar {
+  height: 52px;
+  padding: 11px 9px 0 10px;
+  background: rgba(8, 44, 55, 0.9);
+  border-left: 1.5px solid var(--accent-2);
+}
+
+.pillar h3 {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--title);
+}
+
+.pillar p {
+  font-size: 8.5px;
+  color: #b9cfcc;
+  margin-top: 6px;
+}
+
+.keys {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.keyrow {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 9px;
+  background: rgba(11, 52, 64, 0.72);
+  border-radius: 6px;
+}
+
+.key {
+  min-width: 42px;
+  height: 21px;
+  padding: 0 7px;
+  border: 1px solid var(--accent-2);
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #91e7db;
+}
+
+.keyrow span {
+  font-size: 9px;
+  color: #c4d6d2;
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tool {
+  height: 39px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-left: 10px;
+}
+
+.tool .ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: rgba(124, 224, 212, 0.14);
+  display: grid;
+  place-items: center;
+  font-family: "Segoe UI Black", "Segoe UI Symbol", "Segoe UI", sans-serif;
+  font-weight: 900;
+  font-size: 10px;
+  color: #85e3d7;
+}
+
+.tool h3 {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--title);
+}
+
+.tool p {
+  font-size: 8px;
+  color: #aec8c6;
+  margin-top: 3px;
+}
